@@ -1,0 +1,1626 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Práctica DP-600 · Grow Up</title>
+<meta name="description" content="Preguntas de práctica originales para el examen DP-600: Implementing Analytics Solutions Using Microsoft Fabric.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Tipografía (misma pila que la prueba de ubicación de Excel) */
+  --fuente-display:"Plus Jakarta Sans"; --fuente-sans:"Plus Jakarta Sans";
+  --font-display: var(--fuente-display), "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--fuente-sans), -apple-system, "Segoe UI", system-ui, sans-serif;
+  --font-excel: "Aptos Narrow", "Aptos", Calibri, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", Consolas, Menlo, monospace;
+  --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
+
+  /* Paleta clara */
+  --bg:#f7f8fa; --panel:#ffffff; --ink:#1b2238; --ink2:#5b6478; --ink3:#8a92a3;
+  --line:#e4e7ee; --soft:#f1f3f7;
+  --brand:#0f8a6a; --brand-hover:#0b7559; --brand-50:#e8f6f1; --brand-100:#cdeee2;
+  --coral:#e8553a; --coral-50:#fdeeea;
+  --ok:#0f8a6a; --ok-bg:#e8f6f1; --bad:#c9372c; --bad-bg:#fdeceb; --mark:#5b47d6; --mark-50:#efedfd;
+  --ring:0 0 0 3px rgba(15,138,106,.22);
+  --shadow-sm:0 1px 2px rgba(27,34,56,.06);
+  --shadow:0 1px 2px rgba(27,34,56,.05), 0 6px 20px rgba(27,34,56,.06);
+  --r:16px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--font-sans);-webkit-font-smoothing:antialiased}
+a{color:var(--brand);text-underline-offset:3px}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:none;box-shadow:var(--ring);border-radius:10px}
+code{font-family:var(--font-mono);font-size:.86em;background:var(--soft);border:1px solid var(--line);padding:.08em .38em;border-radius:6px;color:#2a3350}
+pre{font-family:var(--font-mono);font-size:.85em;background:var(--soft);border:1px solid var(--line);color:var(--ink);padding:14px 16px;border-radius:12px;overflow:auto;line-height:1.55;margin:12px 0}
+pre code{background:none;border:0;padding:0}
+.wrap{max-width:880px;margin:0 auto;padding:0 16px}
+
+/* Encabezado */
+header.top{background:rgba(255,255,255,.9);backdrop-filter:saturate(1.4) blur(10px);position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:14px;min-height:64px}
+.logo{display:flex;align-items:center;gap:14px;cursor:pointer;text-decoration:none;border-radius:8px}
+.logo img{height:28px;width:auto;display:block}
+.logo .sep{width:1px;height:24px;background:var(--line)}
+.logo .tag{font-family:var(--font-display);font-weight:700;color:var(--ink2);font-size:.95rem}
+.sp{flex:1}
+.timer{font-variant-numeric:tabular-nums;font-weight:700;padding:6px 12px;border-radius:999px;background:var(--brand-50);color:var(--brand);border:1px solid var(--brand-100)}
+.timer.low{background:var(--coral-50);color:var(--bad);border-color:#f6c7bd}
+
+/* Portada */
+.hero{background:linear-gradient(180deg,#eef7f3 0%,var(--bg) 100%);border-bottom:1px solid var(--line);padding:48px 0 40px}
+.hero .eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:.85rem;color:var(--brand);background:var(--panel);border:1px solid var(--brand-100);padding:5px 12px;border-radius:999px}
+.hero h1{font-family:var(--font-display);font-weight:800;font-size:clamp(2.1rem,5.5vw,3.1rem);line-height:1.08;letter-spacing:-.025em;margin:16px 0 12px;color:var(--ink)}
+.hero h1 span{color:var(--brand)}
+.hero p{max-width:620px;color:var(--ink2);margin:0 0 26px;font-size:1.05rem}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:680px}
+@media (max-width:620px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-family:var(--font-display);font-weight:800;font-size:1.6rem;line-height:1.1;letter-spacing:-.02em;box-shadow:var(--shadow-sm)}
+.stats small{display:block;font-family:var(--font-sans);font-weight:500;font-size:.8rem;color:var(--ink2);letter-spacing:0;margin-top:2px}
+.stats .acc{color:var(--coral)}
+
+main{padding:28px 0 56px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow);margin-bottom:16px}
+h1{font-family:var(--font-display);font-weight:800;font-size:2rem;line-height:1.15;letter-spacing:-.02em;margin:.1em 0 .4em}
+h2{font-family:var(--font-display);font-weight:800;font-size:1.25rem;letter-spacing:-.01em;margin:0 0 .35em}
+.muted{color:var(--ink2)} .small{font-size:.9rem}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:720px){.grid2{grid-template-columns:1fr}}
+.card.modo{display:flex;flex-direction:column}
+.card.modo .ico{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:1.2rem;background:var(--brand-50);margin-bottom:12px}
+.card.modo.sim .ico{background:var(--coral-50)}
+
+/* Botones */
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 18px;border-radius:12px;font-weight:600;box-shadow:var(--shadow-sm);transition:background .15s,border-color .15s,transform .2s var(--ease-spring)}
+.btn:hover{border-color:#c9cfdb;background:#fbfcfd}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+.btn.pri:hover{background:var(--brand-hover)}
+.btn.acc{background:var(--ink);border-color:var(--ink);color:#fff}
+.btn.acc:hover{background:#2a3350}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.sm{padding:6px 12px;font-size:.86rem;border-radius:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* Áreas */
+.chip{display:inline-block;font-size:.75rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--brand-50);color:var(--brand);white-space:nowrap}
+.chip.d1{background:#e9f0fc;color:#2556b0} .chip.d2{background:#e6f6f0;color:#0c7a5e} .chip.d3{background:#fdefe9;color:#b6431f} .chip.d4{background:#f1ecfc;color:#6340bd}
+.dom{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;margin:14px 0}
+.bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .6s var(--ease-spring)}
+.checks{margin:6px 0 4px}
+.checks label{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--soft);cursor:pointer}
+.checks label:last-child{border-bottom:0}
+.checks input{accent-color:var(--brand);width:18px;height:18px;flex:0 0 auto}
+select{font:inherit;padding:9px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:var(--shadow-sm)}
+.aviso{border:1px solid #f6d3ca;background:var(--coral-50);padding:12px 14px;border-radius:12px;margin:12px 0;color:#7a2d1d}
+.recursos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media (max-width:720px){.recursos{grid-template-columns:1fr}}
+.recursos a{display:block;border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-decoration:none;color:var(--ink2);background:var(--panel);transition:border-color .15s,transform .2s var(--ease-spring)}
+.recursos a:hover{border-color:var(--brand-100);transform:translateY(-1px)}
+.recursos a strong{display:block;color:var(--ink);font-family:var(--font-display)}
+
+/* Pregunta */
+.qhead{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.qnum{font-family:var(--font-display);font-weight:800;font-size:1.05rem}
+.prog{height:6px;background:var(--soft);border-radius:99px;margin:0 0 18px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--brand);border-radius:99px;transition:width .4s var(--ease-spring)}
+.caso{border:1px solid var(--line);border-radius:12px;background:var(--soft);margin-bottom:16px}
+.caso summary{padding:12px 16px;font-weight:700;cursor:pointer;font-family:var(--font-display)}
+.caso .body{padding:0 16px 14px;color:var(--ink2)}
+.caso .body strong{color:var(--ink)}
+.enun{font-size:1.08rem;margin:4px 0 14px;line-height:1.6}
+.hint{font-size:.8rem;font-weight:700;color:var(--ink3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px}
+.ops{display:flex;flex-direction:column;gap:10px}
+.op{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:14px;padding:13px 14px;background:var(--panel);cursor:pointer;text-align:left;color:inherit;width:100%;transition:border-color .12s,background .12s,box-shadow .12s}
+.op:hover{border-color:#c9cfdb;box-shadow:var(--shadow-sm)}
+.op .let{flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--font-display);font-weight:800;font-size:.95rem;background:var(--soft);color:var(--ink2)}
+.op.sel{border-color:var(--brand);background:var(--brand-50)}
+.op.sel .let{background:var(--brand);color:#fff}
+.op.ok{border-color:var(--ok);background:var(--ok-bg)} .op.ok .let{background:var(--ok);color:#fff}
+.op.bad{border-color:var(--bad);background:var(--bad-bg)} .op.bad .let{background:var(--bad);color:#fff}
+.op .why{display:block;font-size:.9rem;color:var(--ink2);margin-top:6px}
+.op.ok .why strong{color:var(--ok)} .op .why strong{color:var(--ink2)} .op.bad .why strong{color:var(--bad)}
+.op.locked{cursor:default} .op.locked:hover{box-shadow:none}
+.ord{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--panel)}
+.ord .n{flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;font-family:var(--font-display);font-weight:800;background:var(--brand-50);color:var(--brand)}
+.ord .t{flex:1}
+.ord .mv{display:flex;flex-direction:column;gap:4px}
+.ord .mv button{border:1px solid var(--line);background:var(--panel);color:var(--ink2);border-radius:8px;width:36px;height:26px;line-height:0;display:grid;place-items:center}
+.ord .mv button:hover:not(:disabled){border-color:var(--brand);color:var(--brand)}
+.ord .mv button:disabled{opacity:.35;cursor:not-allowed}
+.ord.ok{border-color:var(--ok);background:var(--ok-bg)} .ord.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb{margin-top:18px;border-radius:14px;padding:16px 18px;border:1px solid;animation:entra .35s var(--ease-spring)}
+@keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.fb.ok{border-color:var(--brand-100);background:var(--ok-bg)} .fb.bad{border-color:#f4c9c4;background:var(--bad-bg)}
+.fb h3{margin:0 0 6px;font-family:var(--font-display);font-weight:800;font-size:1.1rem}
+.fb.ok h3{color:var(--ok)} .fb.bad h3{color:var(--bad)}
+.fb ol{margin:6px 0 6px 20px;padding:0}
+.refs{margin-top:10px;font-size:.9rem}
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:20px;flex-wrap:wrap}
+.pal{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.pal button{width:36px;height:32px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-weight:700;font-size:.84rem}
+.pal button.ans{background:var(--brand-50);border-color:var(--brand-100);color:var(--brand)}
+.pal button.cur{box-shadow:var(--ring);border-color:var(--brand)}
+.pal button.mk{background:var(--mark-50);border-color:#cfc7f6;color:var(--mark)}
+.mark-on{color:var(--mark)!important;border-color:#cfc7f6!important;background:var(--mark-50)!important}
+
+/* Resultados */
+.score{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.big{font-family:var(--font-display);font-size:3.6rem;font-weight:800;line-height:1;letter-spacing:-.03em}
+.big small{font-size:1.2rem;color:var(--ink3);font-weight:700;letter-spacing:0}
+.pass{color:var(--ok)} .fail{color:var(--bad)}
+.lst{display:flex;flex-direction:column;gap:6px}
+.lst button{display:flex;gap:10px;align-items:center;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--panel);color:var(--ink)}
+.lst button:hover{border-color:#c9cfdb;background:#fbfcfd}
+.lst .ic{flex:0 0 84px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em} .lst .ic.ok{color:var(--ok)} .lst .ic.bad{color:var(--bad)}
+.lst button.r-ok{border-left:3px solid var(--ok)} .lst button.r-bad{border-left:3px solid var(--bad)}
+
+footer{border-top:1px solid var(--line);background:var(--panel);color:var(--ink2);font-size:.86rem;padding:26px 16px 34px}
+footer .wrap{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+footer img{height:22px}
+footer p{margin:0;flex:1;min-width:240px}
+.hide{display:none!important}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" id="home" title="Inicio"><img src="data:image/png;base64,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" alt="Grow Up Data Analytics"><span class="sep"></span><span class="tag">Práctica DP-600</span></a>
+  <div class="sp"></div>
+  <span id="timer" class="timer hide"></span>
+</div></header>
+
+<section class="hero" id="hero"><div class="wrap">
+  <span class="eyebrow">Microsoft Certified: Fabric Analytics Engineer Associate</span>
+  <h1>Prepárese para la <span>DP-600</span></h1>
+  <p>Preguntas originales con el estilo del examen: escenarios de empresa, una o varias respuestas, ordenar pasos y casos de estudio. Cada respuesta explica por qué es correcta, por qué las demás no, y enlaza a la documentación oficial.</p>
+  <div class="stats" id="stats"></div>
+</div></section>
+
+<main><div class="wrap" id="app"></div></main>
+
+<footer><div class="wrap">
+  <img src="data:image/png;base64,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" alt="Grow Up Data Analytics">
+  <p>Preguntas originales de práctica creadas por Grow Up Data Analytics para el curso <em>Ingeniería de Datos con Microsoft Fabric</em>. No son preguntas del examen real ni están afiliadas a Microsoft.</p>
+</div></footer>
+
+<script>
+// Dominio 1 · Planificar, implementar y administrar una solución de análisis (10–15 %)
+// Formato: { id, d, tipo: "una"|"varias"|"orden", q, ops: [[texto, correcta, porqué]], orden: [...], exp, ref: [[título, url]] }
+const D1 = [
+{ id: "1-01", d: 1, tipo: "una",
+  q: "Ana es ingeniera de datos en un workspace de Fabric. Debe poder **crear, editar y eliminar** notebooks, pipelines y lakehouses, pero **no** debe poder agregar personas al workspace ni compartir elementos. ¿Qué rol del workspace le asigna, siguiendo el principio de menor privilegio?",
+  ops: [
+    ["Viewer (Lector)", false, "Solo puede ver y leer contenido; no puede crear ni editar elementos."],
+    ["Contributor (Colaborador)", true, "Puede crear, editar y eliminar contenido, pero no administrar el acceso ni compartir."],
+    ["Member (Miembro)", false, "Además de editar, puede compartir elementos y agregar usuarios con roles iguales o inferiores: más de lo necesario."],
+    ["Admin (Administrador)", false, "Control total, incluido eliminar el workspace y administrar a todos: excesivo."],
+  ],
+  exp: "Los cuatro roles van de menor a mayor: Viewer < Contributor < Member < Admin. La diferencia clave entre Contributor y Member es **compartir y administrar acceso**: Contributor no puede; Member sí.",
+  ref: [["Roles en workspaces", "https://learn.microsoft.com/en-us/fabric/fundamentals/roles-workspaces"]] },
+
+{ id: "1-02", d: 1, tipo: "una",
+  q: "Un analista de Finanzas necesita consultar con T-SQL, desde SQL Server Management Studio, las tablas del lakehouse `lh_gold` por medio de su **punto de conexión de análisis SQL**. **No** debe ver los demás elementos del workspace ni leer los archivos con Spark. ¿Qué hace?",
+  ops: [
+    ["Agregarlo al workspace con el rol Viewer.", false, "Le daría acceso de lectura a todos los elementos del workspace, no solo a `lh_gold`."],
+    ["Compartir `lh_gold` y marcar el permiso para leer todos los datos del punto de conexión de análisis SQL (ReadData).", true, "Permiso a nivel de elemento: solo ese lakehouse, y solo por SQL."],
+    ["Compartir `lh_gold` y marcar el permiso para leer todos los datos con Apache Spark / OneLake (ReadAll).", false, "ReadAll da acceso a los archivos en OneLake (Spark), justo lo que no se quiere."],
+    ["Agregarlo al workspace con el rol Contributor.", false, "Le permitiría además modificar y eliminar elementos."],
+  ],
+  exp: "Compartir un elemento da acceso **solo a ese elemento**, sin rol en el workspace. Para un lakehouse, **ReadData** habilita las consultas T-SQL en el punto de conexión de análisis SQL y **ReadAll** habilita la lectura de los archivos de OneLake (Spark).",
+  ref: [["Cómo funciona compartir un lakehouse", "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sharing"]] },
+
+{ id: "1-03", d: 1, tipo: "una",
+  q: "Su workspace está conectado a una rama de GitHub con la integración de Git de Fabric. Usted modifica un notebook en el portal de Fabric. ¿Qué debe hacer para que el cambio quede guardado en la rama?",
+  ops: [
+    ["En **Control de código fuente**, seleccionar el cambio y hacer **Commit** (Confirmar).", true, "Commit envía los cambios del workspace a la rama conectada."],
+    ["En **Control de código fuente**, seleccionar **Update** (Actualizar).", false, "Update hace lo contrario: trae al workspace los cambios que están en la rama."],
+    ["Desplegar el notebook con una canalización de implementación.", false, "Las canalizaciones mueven contenido entre workspaces (dev/test/prod); no escriben en Git."],
+    ["Exportar el notebook como .ipynb y subirlo a GitHub.", false, "Funcionaría a mano, pero no usa la integración y deja el workspace desincronizado de la rama."],
+  ],
+  exp: "En la integración de Git de Fabric: **Commit** = del workspace a Git. **Update** = de Git al workspace. Cuando alguien más sube cambios a la rama, el workspace muestra que necesita **Update**.",
+  ref: [["Integración de Git: conceptos", "https://learn.microsoft.com/en-us/fabric/cicd/git-integration/intro-to-git-integration"]] },
+
+{ id: "1-04", d: 1, tipo: "orden",
+  q: "Usa una canalización de implementación con tres etapas (Desarrollo, Prueba y Producción). Ordene los pasos para llevar a Producción un cambio en un modelo semántico.",
+  orden: [
+    "Hacer el cambio en el workspace de Desarrollo.",
+    "Comparar las etapas Desarrollo y Prueba para revisar las diferencias.",
+    "Implementar de Desarrollo a Prueba.",
+    "Validar el modelo y los reportes en Prueba.",
+    "Implementar de Prueba a Producción.",
+  ],
+  exp: "El contenido avanza **una etapa a la vez**. Comparar antes de implementar muestra qué elementos son nuevos, distintos o faltan. Validar en Prueba antes de Producción es la razón de tener tres etapas.",
+  ref: [["Canalizaciones de implementación", "https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/intro-to-deployment-pipelines"]] },
+
+{ id: "1-05", d: 1, tipo: "una",
+  q: "En su canalización de implementación, el modelo semántico de Desarrollo apunta a `lh_gold_dev`. Cuando se implementa en Prueba debe apuntar automáticamente a `lh_gold_test`, **en cada implementación** y sin editarlo a mano. ¿Qué configura?",
+  ops: [
+    ["Una regla de implementación (de origen de datos o de parámetro) en la etapa de Prueba.", true, "Las reglas cambian la conexión o los parámetros del elemento cada vez que se implementa en esa etapa."],
+    ["Una puerta de enlace de datos para el workspace de Prueba.", false, "La puerta de enlace conecta con orígenes locales o en redes privadas; no cambia a qué lakehouse apunta el modelo."],
+    ["Una rama de Git distinta para Prueba.", false, "Las ramas versionan el código; no reemplazan conexiones al implementar."],
+    ["Editar la conexión del modelo en Prueba después de cada implementación.", false, "Funciona, pero es manual y se pierde en la siguiente implementación."],
+  ],
+  exp: "Las **reglas de implementación** se definen en la etapa de destino y se aplican en cada implementación: por ejemplo, cambiar el origen de datos o el valor de un parámetro de Power Query.",
+  ref: [["Crear reglas de implementación", "https://learn.microsoft.com/en-us/fabric/cicd/deployment-pipelines/create-rules"]] },
+
+{ id: "1-06", d: 1, tipo: "una",
+  q: "El equipo quiere guardar sus reportes de Power BI Desktop en Git y poder ver, en cada commit, **qué cambió** en las medidas y en las páginas. ¿En qué formato deben guardar?",
+  ops: [
+    ["Archivo de Power BI (.pbix)", false, "Es un archivo binario: Git no puede mostrar diferencias legibles."],
+    ["Proyecto de Power BI (.pbip)", true, "Guarda el modelo y el reporte como carpetas de archivos de texto (por ejemplo TMDL y JSON), ideales para Git."],
+    ["Plantilla de Power BI (.pbit)", false, "Es para reutilizar un diseño sin datos, no para control de versiones."],
+    ["Archivo de origen de datos (.pbids)", false, "Solo contiene la información de conexión a un origen de datos."],
+  ],
+  exp: "El **proyecto (.pbip)** separa el reporte y el modelo en archivos de texto. Así Git muestra diferencias línea por línea y varias personas pueden colaborar.",
+  ref: [["Proyectos de Power BI Desktop", "https://learn.microsoft.com/en-us/power-bi/developer/projects/projects-overview"]] },
+
+{ id: "1-07", d: 1, tipo: "una",
+  q: "Quiere entregar a los analistas un archivo de inicio con el modelo, las medidas DAX y el diseño de las páginas corporativas, pero **sin datos**. Cada analista lo abre y carga sus propios datos. ¿Qué crea?",
+  ops: [
+    ["Una plantilla de Power BI (.pbit)", true, "Contiene el modelo, las consultas, las medidas y el reporte, sin los datos."],
+    ["Un archivo .pbids", false, "Solo abre Desktop con una conexión a un origen ya configurada; no trae modelo ni páginas."],
+    ["Un tema de reporte (.json)", false, "Solo define colores y formatos visuales."],
+    ["Un proyecto (.pbip)", false, "Es para control de versiones e incluye la definición completa; no es la forma de distribuir un punto de partida sin datos."],
+  ],
+  exp: "Recursos reutilizables de la DP-600: **.pbit** (plantilla sin datos), **.pbids** (conexión a un origen), **modelos semánticos compartidos** (un modelo usado por muchos reportes) y **temas** (formato visual).",
+  ref: [["Plantillas de Power BI Desktop", "https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-templates"]] },
+
+{ id: "1-08", d: 1, tipo: "una",
+  q: "Va a renombrar una columna de una tabla de `lh_silver`. Antes de hacerlo quiere saber **qué modelos semánticos y reportes dependen** de ella y avisar a sus dueños. ¿Qué usa?",
+  ops: [
+    ["El **análisis de impacto** (vista de linaje) del lakehouse.", true, "Muestra los elementos que dependen de él, en este y en otros workspaces, y permite notificar a sus contactos."],
+    ["La app Microsoft Fabric Capacity Metrics.", false, "Muestra consumo de capacidad, no dependencias."],
+    ["El centro de supervisión (Monitor).", false, "Muestra ejecuciones de pipelines, notebooks y actualizaciones, no dependencias."],
+    ["El registro de auditoría del portal de administración.", false, "Registra actividades de usuarios, no relaciones entre elementos."],
+  ],
+  exp: "El **análisis de impacto** responde: \"si cambio esto, ¿qué se rompe?\". Lista los elementos que dependen del elemento elegido (directa e indirectamente) y permite enviar una notificación a sus dueños.",
+  ref: [["Análisis de impacto", "https://learn.microsoft.com/en-us/fabric/governance/impact-analysis"], ["Linaje", "https://learn.microsoft.com/en-us/fabric/governance/lineage"]] },
+
+{ id: "1-09", d: 1, tipo: "una",
+  q: "Intenta implementar un modelo semántico desde Tabular Editor por el **punto de conexión XMLA** y recibe un error que indica que la escritura no está permitida. El workspace está en una capacidad de Fabric. ¿Qué debe cambiar el administrador?",
+  ops: [
+    ["Habilitar el punto de conexión XMLA en modo **Lectura y escritura** en la configuración de la capacidad.", true, "Por defecto puede estar en solo lectura; Tabular Editor necesita escribir."],
+    ["Darle a usted el rol Admin del workspace.", false, "El problema es de la configuración de la capacidad, no de su rol."],
+    ["Cambiar el modelo a modo de almacenamiento Import.", false, "El modo de almacenamiento no controla si XMLA permite escribir."],
+    ["Instalar una puerta de enlace de datos.", false, "La puerta de enlace es para orígenes de datos, no para XMLA."],
+  ],
+  exp: "El punto de conexión XMLA permite que herramientas como SSMS, Tabular Editor o DAX Studio se conecten a los modelos. **Leer** suele estar habilitado; **escribir** (implementar, editar metadatos) requiere *Read Write* en la configuración de la capacidad.",
+  ref: [["Conectividad con XMLA", "https://learn.microsoft.com/en-us/fabric/enterprise/powerbi/service-premium-connect-tools"]] },
+
+{ id: "1-10", d: 1, tipo: "una",
+  q: "Una empresa va a comprar una capacidad de Fabric. 400 empleados con **licencia gratuita** (Free) deben poder **ver** los reportes publicados en workspaces de esa capacidad, sin comprar licencias Pro. ¿Cuál es la capacidad más pequeña que lo permite?",
+  ops: [
+    ["F2", false, "Por debajo de F64, ver contenido de Power BI requiere licencia Pro o PPU."],
+    ["F32", false, "Por debajo de F64, ver contenido de Power BI requiere licencia Pro o PPU."],
+    ["F64", true, "Desde F64, los usuarios con licencia gratuita pueden ver contenido de Power BI en la capacidad."],
+    ["Cualquier SKU F, porque la capacidad incluye las licencias.", false, "Las capacidades pequeñas no incluyen el acceso de visualización para usuarios gratuitos."],
+  ],
+  exp: "Regla para recordar: **F64 o superior** permite que usuarios con licencia gratuita vean contenido de Power BI. En capacidades menores, quienes consumen reportes necesitan Pro o PPU.",
+  ref: [["Licencias de Microsoft Fabric", "https://learn.microsoft.com/en-us/fabric/enterprise/licenses"]] },
+
+{ id: "1-11", d: 1, tipo: "una",
+  q: "Una base Azure SQL Database solo es accesible por un **punto de conexión privado** dentro de una red virtual de Azure. Un Dataflow Gen2 debe leerla y la empresa **no quiere administrar máquinas virtuales**. ¿Qué tipo de puerta de enlace usa?",
+  ops: [
+    ["Puerta de enlace de datos local (on-premises) instalada en una VM de Azure.", false, "Funciona, pero obliga a mantener una máquina virtual."],
+    ["Puerta de enlace de datos de red virtual (VNet data gateway).", true, "Es administrada por Microsoft y se inyecta en la red virtual: sin servidores que mantener."],
+    ["Puerta de enlace en modo personal.", false, "Es para un solo usuario y no sirve para elementos compartidos de Fabric."],
+    ["Ninguna: Fabric siempre llega a las bases de Azure.", false, "Con acceso solo privado, hace falta un camino hacia esa red."],
+  ],
+  exp: "**Local (on-premises)**: para orígenes en la red de la empresa; se instala en un servidor propio. **De red virtual**: para orígenes de Azure protegidos en una VNet, sin infraestructura que administrar.",
+  ref: [["Puerta de enlace de datos de red virtual", "https://learn.microsoft.com/en-us/data-integration/vnet/overview"], ["Puerta de enlace local", "https://learn.microsoft.com/en-us/data-integration/gateway/service-gateway-onprem"]] },
+
+{ id: "1-12", d: 1, tipo: "una",
+  q: "Cada día a las 10:00 los reportes se vuelven lentos y los usuarios ven retrasos. Sospecha que la capacidad se está saturando. ¿Qué herramienta le dice **qué elementos y qué operaciones** consumen más unidades de capacidad (CU)?",
+  ops: [
+    ["La app Microsoft Fabric Capacity Metrics.", true, "Muestra el consumo de CU por elemento y operación, y si hubo limitación (throttling)."],
+    ["El analizador de rendimiento de Power BI Desktop.", false, "Mide un reporte en su computadora, no la capacidad compartida."],
+    ["El análisis de impacto.", false, "Muestra dependencias entre elementos, no consumo."],
+    ["DAX Studio.", false, "Analiza consultas DAX de un modelo, no la capacidad completa."],
+  ],
+  exp: "La **Capacity Metrics app** es la herramienta para administrar la capacidad: utilización en el tiempo, elementos que más consumen y eventos de limitación. Con eso se decide optimizar elementos, reprogramar cargas o cambiar de SKU.",
+  ref: [["App Capacity Metrics", "https://learn.microsoft.com/en-us/fabric/enterprise/metrics-app"], ["Limitación (throttling)", "https://learn.microsoft.com/en-us/fabric/enterprise/throttling"]] },
+
+{ id: "1-13", d: 1, tipo: "una",
+  q: "El área legal exige que el lakehouse con datos de clientes quede clasificado como **Confidencial** y que la protección **viaje con los datos** cuando alguien los exporte a Excel desde un reporte. ¿Qué aplica?",
+  ops: [
+    ["Una etiqueta de confidencialidad de Microsoft Purview.", true, "Clasifica el elemento y su protección puede acompañar a los archivos exportados."],
+    ["La aprobación (endorsement) \"Certificado\".", false, "Indica calidad y confianza, no protege los datos."],
+    ["Seguridad a nivel de fila (RLS).", false, "Filtra qué filas ve cada usuario, pero no clasifica ni protege lo exportado."],
+    ["Una descripción en el elemento que diga \"Confidencial\".", false, "Es solo texto; no aplica ninguna protección."],
+  ],
+  exp: "Las **etiquetas de confidencialidad** (Microsoft Purview Information Protection) clasifican elementos de Fabric y, según la configuración, aplican protección que sigue a los datos exportados a archivos compatibles.",
+  ref: [["Protección de la información en Fabric", "https://learn.microsoft.com/en-us/fabric/governance/information-protection"]] },
+
+{ id: "1-14", d: 1, tipo: "una",
+  q: "Todos los reportes de la empresa deben usar la misma paleta de colores, fuentes y formato de visuales, sin configurarlo a mano en cada uno. ¿Qué crea?",
+  ops: [
+    ["Un tema de reporte en formato JSON e importarlo en Power BI Desktop.", true, "Un tema define colores, fuentes y formatos predeterminados de visuales."],
+    ["Una plantilla .pbids.", false, "Solo guarda una conexión a un origen."],
+    ["Un grupo de cálculo.", false, "Es un objeto del modelo para reutilizar lógica DAX, no formato visual."],
+    ["Una etiqueta de confidencialidad.", false, "Es para clasificar y proteger, no para diseño."],
+  ],
+  exp: "Un **tema personalizado (.json)** aplica la identidad visual de la empresa a todo el reporte y se puede reutilizar en todos.",
+  ref: [["Temas de reportes", "https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-report-themes"]] },
+
+{ id: "1-15", d: 1, tipo: "una",
+  q: "La empresa quiere que **solo el equipo de ingeniería de datos** pueda crear elementos de Fabric (lakehouses, notebooks, pipelines). El resto puede seguir usando Power BI. ¿Qué recomienda en el portal de administración?",
+  ops: [
+    ["Habilitar la configuración de inquilino \"Los usuarios pueden crear elementos de Fabric\" solo para un grupo de seguridad con ese equipo.", true, "La configuración de inquilino se puede aplicar a grupos de seguridad específicos."],
+    ["Quitarles a los demás la licencia de Power BI.", false, "Les impediría usar Power BI, que sí deben seguir usando."],
+    ["Darle al equipo el rol Admin en todos los workspaces.", false, "Los roles del workspace no controlan quién puede crear elementos de Fabric en el inquilino."],
+    ["Pausar la capacidad fuera del horario del equipo.", false, "Afectaría a todos y no controla quién crea elementos."],
+  ],
+  exp: "Muchas **configuraciones de inquilino** se pueden habilitar para toda la organización, para grupos de seguridad específicos o con excepciones. Es la forma recomendada de controlar quién usa cada capacidad de Fabric.",
+  ref: [["Habilitar Fabric para grupos específicos", "https://learn.microsoft.com/en-us/fabric/admin/fabric-switch"], ["Índice de configuración de inquilino", "https://learn.microsoft.com/en-us/fabric/admin/tenant-settings-index"]] },
+];
+
+// Dominio 2 · Preparar y servir datos (40–45 %)
+const D2 = [
+// ---------- Crear objetos y accesos directos ----------
+{ id: "2-01", d: 2, tipo: "una",
+  q: "Otro equipo mantiene tablas Delta en una cuenta de Azure Data Lake Storage Gen2. Usted necesita que aparezcan como tablas en su lakehouse, **sin copiar ni duplicar** los datos y siempre actualizadas. ¿Qué crea?",
+  ops: [
+    ["Un acceso directo (shortcut) de OneLake a la carpeta de ADLS Gen2, dentro de **Tables**.", true, "Referencia los datos donde están; no los copia y siempre muestra la última versión."],
+    ["Una actividad Copy de pipeline programada cada hora.", false, "Duplica los datos y quedan desactualizados entre ejecuciones."],
+    ["Un Dataflow Gen2 que cargue las tablas al lakehouse.", false, "También copia los datos."],
+    ["Un elemento reflejado (Mirroring).", false, "El reflejo es para replicar bases de datos operacionales, no carpetas Delta de un data lake."],
+  ],
+  exp: "Los **accesos directos** son la forma de \"traer\" datos sin moverlos: a otro lakehouse, a ADLS Gen2, a Amazon S3 o a Google Cloud Storage, entre otros.",
+  ref: [["Accesos directos de OneLake", "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts"]] },
+
+{ id: "2-02", d: 2, tipo: "una",
+  q: "Crea un acceso directo dentro de la carpeta **Tables** de un lakehouse apuntando a una carpeta de ADLS Gen2. El acceso directo aparece, pero en la sección **Unidentified** y no se puede consultar como tabla. ¿Cuál es la causa más probable?",
+  ops: [
+    ["La carpeta de destino contiene archivos CSV y no una tabla en formato Delta.", true, "Bajo Tables solo se reconocen como tablas las carpetas en formato Delta."],
+    ["El lakehouse no tiene esquemas habilitados.", false, "Con o sin esquemas, un destino Delta se reconoce como tabla."],
+    ["Falta actualizar el punto de conexión de análisis SQL.", false, "Eso afecta la consulta por SQL, no la clasificación como Unidentified."],
+    ["Los accesos directos solo funcionan con otros lakehouses de Fabric.", false, "También funcionan con ADLS Gen2, S3 y otros orígenes."],
+  ],
+  exp: "En **Tables**, un acceso directo debe apuntar a una carpeta Delta para aparecer como tabla. Para archivos sueltos (CSV, JSON, Parquet), el acceso directo se crea en **Files**.",
+  ref: [["Accesos directos de OneLake", "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts"]] },
+
+{ id: "2-03", d: 2, tipo: "una",
+  q: "Un usuario elimina del lakehouse el **acceso directo** `ventas_externas`, que apunta a una carpeta de ADLS Gen2. ¿Qué pasa con los datos en ADLS Gen2?",
+  ops: [
+    ["Se eliminan también en ADLS Gen2.", false, "Eliminar el acceso directo no borra el destino."],
+    ["No se afectan: solo se elimina la referencia.", true, "El acceso directo es un puntero; borrarlo no toca los datos de origen."],
+    ["Se mueven a una papelera de OneLake por 7 días.", false, "No ocurre: los datos de destino ni se mueven ni se borran."],
+    ["Se eliminan solo si el usuario es dueño de la cuenta de almacenamiento.", false, "Eliminar el acceso directo nunca elimina el destino."],
+  ],
+  exp: "Distinga dos cosas: **borrar el acceso directo** no afecta el destino; **borrar archivos *dentro* de un acceso directo** sí los borra en el destino, si la identidad tiene permiso de escritura allí.",
+  ref: [["Accesos directos de OneLake", "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts"]] },
+
+{ id: "2-04", d: 2, tipo: "una",
+  q: "La aplicación de ventas usa una Azure SQL Database. El área de análisis quiere una copia **casi en tiempo real** de sus tablas en OneLake, en formato Delta, **sin construir ni mantener pipelines**. ¿Qué usa?",
+  ops: [
+    ["Reflejo (Mirroring) de la base de datos en Fabric.", true, "Replica continuamente las tablas a OneLake en formato Delta, sin ETL."],
+    ["Una actividad Copy programada cada 5 minutos.", false, "Es un pipeline que hay que construir y mantener, y no es continuo."],
+    ["Un acceso directo a la base de datos.", false, "Los accesos directos apuntan a almacenamiento (OneLake, ADLS, S3…), no a una base SQL."],
+    ["Un Dataflow Gen2 con actualización incremental.", false, "Sigue siendo una carga programada que hay que mantener."],
+  ],
+  exp: "El **reflejo** (Mirroring) replica bases de datos operacionales (Azure SQL, Snowflake, Cosmos DB y otras) a OneLake casi en tiempo real. Las tablas quedan en Delta y listas para el punto de conexión SQL y Direct Lake.",
+  ref: [["Reflejo en Fabric", "https://learn.microsoft.com/en-us/fabric/mirroring/overview"]] },
+
+// ---------- Elegir herramienta de copia/ingesta ----------
+{ id: "2-05", d: 2, tipo: "una",
+  q: "Cada noche llegan 2 TB de archivos CSV a ADLS Gen2. Hay que cargarlos **tal cual** a tablas del lakehouse, **sin transformaciones**, con el mejor rendimiento y sin escribir código. ¿Qué usa?",
+  ops: [
+    ["Una actividad Copy en un pipeline.", true, "Está hecha para mover grandes volúmenes sin transformar y escala bien."],
+    ["Un Dataflow Gen2.", false, "Sirve para transformar con poco código, pero no es lo más eficiente para mover terabytes sin cambios."],
+    ["Un notebook de PySpark.", false, "Rinde bien, pero exige escribir código."],
+    ["Un acceso directo en Files.", false, "No los convierte en tablas: quedan como CSV."],
+  ],
+  exp: "Guía rápida: **Copy (pipeline)** para mover mucho volumen sin transformar. **Dataflow Gen2** para transformar con poco código (Power Query). **Notebook** para transformaciones complejas con código. **Acceso directo** para no mover nada.",
+  ref: [["Guía: pipeline, Dataflow o Spark", "https://learn.microsoft.com/en-us/fabric/fundamentals/decision-guide-pipeline-dataflow-spark"]] },
+
+{ id: "2-06", d: 2, tipo: "una",
+  q: "Una analista de negocio, que no programa, debe limpiar un Excel de metas mensuales (anular dinamización de columnas, combinar con una tabla de vendedores y cambiar tipos) y cargar el resultado a un warehouse. ¿Qué herramienta es la adecuada?",
+  ops: [
+    ["Dataflow Gen2", true, "Usa Power Query, sin código, y puede escribir el resultado en un warehouse."],
+    ["Notebook de PySpark", false, "Requiere programar."],
+    ["Actividad Copy", false, "Copia, pero no hace transformaciones como anular dinamización o combinar."],
+    ["Procedimiento almacenado", false, "Requiere T-SQL y que los datos ya estén en el warehouse."],
+  ],
+  exp: "**Dataflow Gen2** es la opción de transformación sin código: más de 300 transformaciones de Power Query y destinos como lakehouse, warehouse o base KQL.",
+  ref: [["Guía: pipeline, Dataflow o Spark", "https://learn.microsoft.com/en-us/fabric/fundamentals/decision-guide-pipeline-dataflow-spark"]] },
+
+{ id: "2-07", d: 2, tipo: "una",
+  q: "Una API devuelve pedidos en JSON con un arreglo anidado de líneas. Hay que obtener una fila por línea, aplicar reglas de negocio complejas con librerías de Python y escribir el resultado como tabla Delta. ¿Qué usa?",
+  ops: [
+    ["Un notebook (PySpark).", true, "Permite `explode` del arreglo, librerías de Python y escritura en Delta."],
+    ["Una actividad Copy.", false, "Puede aplanar estructuras simples, pero no aplicar reglas complejas con Python."],
+    ["Un Dataflow Gen2.", false, "Expande JSON, pero no usa librerías de Python."],
+    ["Un acceso directo.", false, "No transforma nada."],
+  ],
+  exp: "Cuando hay lógica compleja, librerías o grandes volúmenes con transformación, la respuesta suele ser **notebook**. En PySpark, `explode` convierte cada elemento de un arreglo en una fila.",
+  ref: [["Guía: pipeline, Dataflow o Spark", "https://learn.microsoft.com/en-us/fabric/fundamentals/decision-guide-pipeline-dataflow-spark"]] },
+
+// ---------- Lakehouse vs Warehouse ----------
+{ id: "2-08", d: 2, tipo: "una",
+  q: "El equipo solo sabe T-SQL. Necesita cargar datos con `INSERT`, `UPDATE` y `DELETE`, y que la carga de **varias tablas** sea atómica: o se guarda todo o nada. ¿Dónde construye la capa Gold?",
+  ops: [
+    ["En un warehouse de Fabric.", true, "Admite DML completo en T-SQL y transacciones de varias tablas."],
+    ["En un lakehouse, usando su punto de conexión de análisis SQL.", false, "Ese punto de conexión es de **solo lectura**: no admite INSERT, UPDATE ni DELETE."],
+    ["En una base KQL.", false, "Es para eventos y series de tiempo, con KQL."],
+    ["En un Dataflow Gen2.", false, "No es un almacén de datos; es una herramienta de transformación."],
+  ],
+  exp: "**Warehouse**: T-SQL completo (DML y DDL), transacciones de varias tablas, procedimientos almacenados. **Lakehouse**: se escribe con Spark; su punto de conexión SQL es solo lectura.",
+  ref: [["Guía: lakehouse o warehouse", "https://learn.microsoft.com/en-us/fabric/fundamentals/decision-guide-lakehouse-warehouse"], ["Transacciones en el warehouse", "https://learn.microsoft.com/en-us/fabric/data-warehouse/transactions"]] },
+
+{ id: "2-09", d: 2, tipo: "varias", n: 2,
+  q: "Ejecuta `UPDATE dbo.clientes SET segmento = 'A' WHERE cliente_id = 10` en el **punto de conexión de análisis SQL** de un lakehouse y falla. ¿Cuáles son **dos** formas válidas de hacer la actualización? (Seleccione dos.)",
+  ops: [
+    ["Ejecutar un `UPDATE` o un `MERGE` sobre la tabla Delta desde un notebook de Spark.", true, "Las tablas del lakehouse se modifican con Spark."],
+    ["Mover la tabla a un warehouse y ejecutar el `UPDATE` con T-SQL allí.", true, "El warehouse sí admite DML en T-SQL."],
+    ["Darse el rol Admin del workspace y repetir el `UPDATE`.", false, "No es un problema de permisos: el punto de conexión es de solo lectura para todos."],
+    ["Crear una vista con el valor corregido y reemplazar la tabla.", false, "Una vista no modifica los datos de la tabla."],
+  ],
+  exp: "El punto de conexión de análisis SQL sirve para **consultar** (y crear vistas o funciones), no para modificar datos. Para escribir: Spark en el lakehouse, o T-SQL en un warehouse.",
+  ref: [["Punto de conexión de análisis SQL", "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint"]] },
+
+{ id: "2-10", d: 2, tipo: "una",
+  q: "En un notebook, `spark.sql(\"SELECT * FROM lh_silver.dbo.pedidos\")` falla con un error que indica que el catálogo **solo admite nombres de una parte** para el espacio de nombres. `lh_silver` tiene esquemas habilitados. ¿Cuál es la causa más probable?",
+  ops: [
+    ["El lakehouse predeterminado del notebook no tiene esquemas habilitados.", true, "Para usar nombres de tres partes, el lakehouse predeterminado debe tener esquemas (o el notebook no debe tener lakehouse predeterminado)."],
+    ["La tabla `pedidos` no existe.", false, "Daría un error de tabla no encontrada, no este."],
+    ["Los notebooks no pueden leer lakehouses de otro workspace.", false, "Sí pueden, con los permisos adecuados."],
+    ["Falta sincronizar el punto de conexión SQL.", false, "Spark no usa el punto de conexión SQL."],
+  ],
+  exp: "Con lakehouses con **esquemas**, las tablas se nombran `lakehouse.esquema.tabla`. Para que Spark acepte tres partes, el **lakehouse predeterminado** del notebook también debe tener esquemas, o el notebook no debe tener lakehouse predeterminado.",
+  ref: [["Esquemas de lakehouse", "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-schemas"]] },
+
+// ---------- Particiones y rendimiento Delta ----------
+{ id: "2-11", d: 2, tipo: "una",
+  q: "Una tabla Delta tiene 600 millones de ventas de 5 años. Casi todas las consultas filtran por **mes**. ¿Cómo la particiona?",
+  ops: [
+    ["Por `cliente_id`.", false, "Miles de valores distintos generan miles de carpetas con archivos pequeños."],
+    ["Por la columna `fecha_hora` (con hora y segundos).", false, "Cardinalidad altísima: una partición por segundo, peor rendimiento."],
+    ["Por `anio` y `mes`.", true, "Pocas particiones (60), alineadas con el filtro más común: Spark lee solo las necesarias."],
+    ["Por `pedido_id`.", false, "Es única por fila: el peor caso de archivos pequeños."],
+  ],
+  exp: "Se particiona por columnas de **baja cardinalidad** que coinciden con los filtros frecuentes. Particionar por columnas de alta cardinalidad crea el **problema de archivos pequeños**. Tablas pequeñas, mejor sin particionar.",
+  ref: [["Optimización de tablas Delta y V-Order", "https://learn.microsoft.com/en-us/fabric/data-engineering/delta-optimization-and-v-order"]] },
+
+{ id: "2-12", d: 2, tipo: "una",
+  q: "Una tabla Delta recibe un `append` cada 5 minutos y ya tiene miles de archivos Parquet muy pequeños. Las consultas son cada vez más lentas. ¿Qué ejecuta?",
+  ops: [
+    ["`OPTIMIZE` sobre la tabla.", true, "Compacta los archivos pequeños en archivos más grandes."],
+    ["`VACUUM` con retención de 0 horas.", false, "VACUUM borra archivos que ya no usa la tabla; no compacta. Con 0 horas, además, se pierde el historial."],
+    ["Reescribir la tabla con `mode(\"append\")`.", false, "Solo agrega más archivos."],
+    ["`DESCRIBE HISTORY`.", false, "Solo muestra el historial de versiones."],
+  ],
+  exp: "**OPTIMIZE** = compactar archivos pequeños (bin-compaction), opcionalmente con Z-Order o V-Order. **VACUUM** = borrar archivos antiguos que ya no forman parte de la versión actual. Son tareas de mantenimiento distintas.",
+  ref: [["Mantenimiento de tablas del lakehouse", "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-table-maintenance"]] },
+
+{ id: "2-13", d: 2, tipo: "una",
+  q: "Ejecutó `VACUUM` con la retención predeterminada sobre una tabla Delta. Ahora una consulta de *time travel* a la versión de hace **10 días** falla. ¿Por qué?",
+  ops: [
+    ["VACUUM borró los archivos que no se usaban desde hacía más de 7 días, que eran parte de esa versión.", true, "La retención predeterminada es de 7 días; las versiones más antiguas pierden sus archivos."],
+    ["Time travel solo funciona en warehouses.", false, "Delta Lake permite time travel con Spark."],
+    ["VACUUM elimina el historial de transacciones completo.", false, "Elimina archivos de datos que ya no se usan; el registro sigue."],
+    ["La tabla debe estar particionada para usar time travel.", false, "Time travel no depende de particiones."],
+  ],
+  exp: "Time travel necesita los archivos de la versión anterior. **VACUUM** borra los que ya no se usan y superan la retención (7 días por defecto). Si necesita volver más atrás, aumente la retención antes de VACUUM.",
+  ref: [["Mantenimiento de tablas del lakehouse", "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-table-maintenance"]] },
+
+{ id: "2-14", d: 2, tipo: "una",
+  q: "¿Qué es **V-Order** en Fabric?",
+  ops: [
+    ["Una optimización al escribir archivos Parquet (ordenamiento y codificación) que acelera las lecturas de Direct Lake, SQL y Spark.", true, "Se aplica al escribir y mantiene compatibilidad con el formato Parquet abierto."],
+    ["Un tipo de partición por orden alfabético.", false, "No es partición."],
+    ["Un índice que el warehouse crea sobre las tablas.", false, "No es un índice; es una forma de escribir los archivos."],
+    ["Un modo de almacenamiento de los modelos semánticos.", false, "Los modos son Import, DirectQuery, Direct Lake y Dual."],
+  ],
+  exp: "**V-Order** reorganiza los datos dentro de los Parquet para lecturas más rápidas, especialmente en Direct Lake y el punto de conexión SQL. Cuesta algo más al escribir.",
+  ref: [["Optimización de tablas Delta y V-Order", "https://learn.microsoft.com/en-us/fabric/data-engineering/delta-optimization-and-v-order"]] },
+
+// ---------- Esquema estrella y SCD ----------
+{ id: "2-15", d: 2, tipo: "una",
+  q: "El segmento de un cliente (A, B, C) cambia con el tiempo. Comercial quiere que cada venta se reporte con el segmento que el cliente tenía **el día de la venta**, no con el actual. ¿Cómo modela `dim_cliente`?",
+  ops: [
+    ["SCD tipo 1: sobrescribir el segmento cuando cambia.", false, "Pierde la historia: todas las ventas aparecerían con el segmento actual."],
+    ["SCD tipo 2: una fila nueva por cada cambio, con `valido_desde`, `valido_hasta` y una marca `es_actual`, y la venta enlazada a la clave de la versión vigente ese día.", true, "Conserva cada versión y su período de validez."],
+    ["Agregar una columna `segmento_anterior`.", false, "Es el tipo 3: solo guarda un cambio, no toda la historia."],
+    ["Guardar una copia completa de la tabla de clientes cada día.", false, "Funciona, pero desperdicia espacio y complica las uniones."],
+  ],
+  exp: "**SCD tipo 1**: sobrescribe (sin historia). **Tipo 2**: nueva fila por versión, con fechas de validez y clave sustituta. **Tipo 3**: columna con el valor anterior (historia limitada).",
+  ref: [["SCD tipo 2 con Dataflow Gen2", "https://learn.microsoft.com/en-us/fabric/data-factory/slowly-changing-dimension-type-two"], ["Esquema de estrella", "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"]] },
+
+{ id: "2-16", d: 2, tipo: "una",
+  q: "Se detectó un error de digitación en el nombre comercial de varios clientes (\"Pulperia\" en vez de \"Pulpería\"). No interesa conservar el nombre mal escrito. ¿Qué tipo de SCD aplica a ese atributo?",
+  ops: [
+    ["Tipo 1: sobrescribir.", true, "Es una corrección: no hay historia que conservar."],
+    ["Tipo 2: crear una nueva versión.", false, "Generaría versiones de un error, sin valor para el análisis."],
+    ["Tipo 3: guardar el valor anterior en otra columna.", false, "No interesa el valor anterior."],
+    ["Ninguno: hay que eliminar los clientes y crearlos de nuevo.", false, "Perdería las relaciones con los hechos."],
+  ],
+  exp: "En una misma dimensión pueden convivir atributos **tipo 1** (correcciones, datos sin interés histórico) y **tipo 2** (cambios que afectan el análisis, como el segmento o el vendedor).",
+  ref: [["Esquema de estrella", "https://learn.microsoft.com/en-us/power-bi/guidance/star-schema"]] },
+
+{ id: "2-17", d: 2, tipo: "orden",
+  q: "Ordene los pasos para cargar una dimensión **SCD tipo 2** a partir de la última versión de los clientes en Silver.",
+  orden: [
+    "Comparar Silver con las filas vigentes de la dimensión (por ejemplo, con un hash de los atributos) para encontrar los clientes cambiados.",
+    "Cerrar la versión vigente de los clientes cambiados: `valido_hasta` = fecha del cambio y `es_actual` = falso.",
+    "Insertar como versión vigente (`valido_desde` = fecha del cambio, `es_actual` = verdadero) la nueva versión de los clientes cambiados y los clientes que no existían.",
+  ],
+  exp: "Primero se detecta qué cambió, después se **cierra** la versión vieja y se **abre** la nueva. Los clientes que no existían entran en el mismo INSERT, directamente como vigentes. Un hash de los atributos evita comparar columna por columna.",
+  ref: [["SCD tipo 2 con Dataflow Gen2", "https://learn.microsoft.com/en-us/fabric/data-factory/slowly-changing-dimension-type-two"]] },
+
+{ id: "2-18", d: 2, tipo: "una",
+  q: "Un cliente puede ser atendido por **varios** vendedores y un vendedor atiende a **muchos** clientes. Debe poder filtrar ventas por vendedor. ¿Qué agrega al esquema estrella?",
+  ops: [
+    ["Una tabla puente `puente_cliente_vendedor` con un par (cliente, vendedor) por fila.", true, "Resuelve la relación de muchos a muchos entre las dos dimensiones."],
+    ["Una columna `vendedores` con los nombres separados por comas en `dim_cliente`.", false, "No se puede filtrar ni relacionar correctamente."],
+    ["Duplicar cada venta una vez por vendedor en la tabla de hechos.", false, "Inflaría los totales de ventas."],
+    ["Unir `dim_cliente` y `dim_vendedor` en una sola dimensión.", false, "Multiplica filas y mezcla dos entidades distintas."],
+  ],
+  exp: "Las **tablas puente** resuelven relaciones de muchos a muchos entre dimensiones. En el modelo semántico conviene revisar la dirección de los filtros y validar que los totales no se dupliquen.",
+  ref: [["Relaciones de muchos a muchos", "https://learn.microsoft.com/en-us/power-bi/guidance/relationships-many-to-many"]] },
+
+// ---------- Limpieza: duplicados, nulos, tipos ----------
+{ id: "2-19", d: 2, tipo: "una",
+  q: "La tabla Bronze de pedidos tiene **varias versiones** del mismo `pedido_id` (cada vez que cambió). En Silver quiere solo la más reciente según `updated_at`. ¿Qué hace en PySpark?",
+  ops: [
+    ["`df.dropDuplicates([\"pedido_id\"])`", false, "Deja una fila por pedido, pero **cualquiera**, no necesariamente la más reciente."],
+    ["`df.distinct()`", false, "Solo elimina filas idénticas en todas las columnas."],
+    ["Una ventana con `row_number()` particionada por `pedido_id` y ordenada por `updated_at` descendente, y quedarse con la fila 1.", true, "Garantiza quedarse con la versión más reciente de cada pedido."],
+    ["`df.groupBy(\"pedido_id\").agg(max(\"updated_at\"))`", false, "Obtiene la fecha máxima, pero pierde las demás columnas."],
+  ],
+  exp: "Para \"la última versión de cada clave\": **ROW_NUMBER() OVER (PARTITION BY clave ORDER BY fecha DESC) = 1**, en Spark o en SQL. `dropDuplicates` no controla cuál fila se conserva.",
+  ref: [["Ventanas en PySpark (Spark)", "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.functions.row_number.html"]] },
+
+{ id: "2-20", d: 2, tipo: "una",
+  q: "En el warehouse, la columna de texto `fecha_txt` tiene fechas en formato ISO (`2026-03-15`) y algunos valores basura (\"N/D\", \"2026-02-31\"). Quiere convertirla a `date` **sin que la consulta falle**: los valores inválidos deben quedar en `NULL`. ¿Qué usa?",
+  ops: [
+    ["`CAST(fecha_txt AS date)`", false, "Falla en el primer valor que no se puede convertir."],
+    ["`TRY_CAST(fecha_txt AS date)`", true, "Devuelve NULL cuando no puede convertir, en vez de fallar."],
+    ["`CONVERT(varchar, fecha_txt)`", false, "Convierte a texto, no a fecha."],
+    ["`ISNULL(fecha_txt, '1900-01-01')`", false, "Solo reemplaza nulos; no convierte."],
+  ],
+  exp: "**TRY_CAST** y **TRY_CONVERT** son la forma segura de convertir datos sucios en T-SQL. Si las fechas vienen como día/mes/año, use `TRY_CONVERT(date, fecha_txt, 103)` indicando el estilo. Después, se pueden contar los NULL para medir la calidad.",
+  ref: [["TRY_CAST (Transact-SQL)", "https://learn.microsoft.com/en-us/sql/t-sql/functions/try-cast-transact-sql?view=fabric"]] },
+
+{ id: "2-21", d: 2, tipo: "varias", n: 2,
+  q: "En T-SQL quiere mostrar `'Sin dato'` cuando la columna `provincia` es NULL. ¿Qué **dos** expresiones lo logran? (Seleccione dos.)",
+  ops: [
+    ["`COALESCE(provincia, 'Sin dato')`", true, "Devuelve el primer valor no nulo."],
+    ["`ISNULL(provincia, 'Sin dato')`", true, "Reemplaza el NULL por el valor indicado."],
+    ["`NULLIF(provincia, 'Sin dato')`", false, "Hace lo contrario: devuelve NULL si los dos valores son iguales."],
+    ["`IIF(provincia = NULL, 'Sin dato', provincia)`", false, "`= NULL` nunca es verdadero; se debe usar `IS NULL`."],
+  ],
+  exp: "En SQL, NULL no se compara con `=`: se usa `IS NULL`. Para reemplazar nulos: **COALESCE** (estándar, varios argumentos) o **ISNULL** (dos argumentos).",
+  ref: [["COALESCE (Transact-SQL)", "https://learn.microsoft.com/en-us/sql/t-sql/language-elements/coalesce-transact-sql?view=fabric"]] },
+
+{ id: "2-22", d: 2, tipo: "una",
+  q: "En PySpark, la columna `fecha` viene como texto con formato `\"25/12/2026\"`. ¿Cómo la convierte a fecha?",
+  ops: [
+    ["`to_date(col(\"fecha\"), \"dd/MM/yyyy\")`", true, "Indica el formato exacto del texto."],
+    ["`to_date(col(\"fecha\"))`", false, "Sin formato, espera `yyyy-MM-dd`: devolverá nulos (o un error si el modo ANSI de Spark está activo)."],
+    ["`col(\"fecha\").cast(\"date\")`", false, "Solo funciona con el formato ISO `yyyy-MM-dd`."],
+    ["`to_date(col(\"fecha\"), \"mm/dd/yyyy\")`", false, "En Spark, `mm` son minutos y el orden día/mes está invertido."],
+  ],
+  exp: "En los patrones de fecha de Spark: `dd` día, `MM` mes, `yyyy` año, `HH` hora, `mm` **minutos**. Confundir `MM` con `mm` es un error clásico.",
+  ref: [["Patrones de fecha y hora en Spark", "https://spark.apache.org/docs/latest/sql-ref-datetime-pattern.html"]] },
+
+{ id: "2-23", d: 2, tipo: "una",
+  q: "Cada lote incremental trae pedidos **nuevos** y pedidos **existentes que cambiaron**. La tabla Delta de Silver debe quedar con una fila por pedido, actualizada. ¿Qué operación usa?",
+  ops: [
+    ["`MERGE INTO` con `WHEN MATCHED THEN UPDATE` y `WHEN NOT MATCHED THEN INSERT`.", true, "Actualiza los existentes e inserta los nuevos en una sola operación."],
+    ["`write.mode(\"append\")`", false, "Duplicaría los pedidos que cambiaron."],
+    ["`write.mode(\"overwrite\")` con solo el lote.", false, "Borraría todos los pedidos que no venían en el lote."],
+    ["`INSERT INTO ... SELECT` del lote.", false, "Igual que append: duplica los existentes."],
+  ],
+  exp: "**MERGE** (upsert) es la operación central de la carga incremental: une por la clave, actualiza las coincidencias e inserta las nuevas. Delta Lake la admite en Spark SQL y en PySpark.",
+  ref: [["MERGE en Delta Lake", "https://docs.delta.io/delta-update/"]] },
+
+// ---------- Pipelines ----------
+{ id: "2-24", d: 2, tipo: "orden",
+  q: "Va a cargar de forma incremental una tabla grande usando una **marca de agua** (watermark) basada en `updated_at`. Ordene las actividades del pipeline.",
+  orden: [
+    "Dos Lookup (pueden correr en paralelo): la marca de agua anterior guardada y el valor máximo actual de `updated_at` en el origen.",
+    "Copy: copiar solo las filas con `updated_at` mayor que la marca anterior y menor o igual que el máximo actual.",
+    "Guardar el máximo actual como la nueva marca de agua (por ejemplo, con una actividad de procedimiento almacenado).",
+  ],
+  exp: "El orden garantiza no perder filas: se fija el rango (anterior, actual], se copia ese rango y **solo después** se actualiza la marca. Si la copia falla, la marca no avanza y el próximo intento repite el rango.",
+  ref: [["Copia incremental con marca de agua", "https://learn.microsoft.com/en-us/fabric/data-factory/tutorial-incremental-copy-data-warehouse-lakehouse"]] },
+
+{ id: "2-25", d: 2, tipo: "una",
+  q: "En un pipeline, una actividad de Outlook debe enviar un correo **solo si** la actividad Copy falla. ¿Qué condición de dependencia usa entre las dos?",
+  ops: [
+    ["Al completarse (Upon completion)", false, "Enviaría el correo siempre, haya fallado o no."],
+    ["Al fallar (Upon failure)", true, "Se ejecuta solo si la actividad anterior falla."],
+    ["Al tener éxito (Upon success)", false, "Se ejecuta solo si la copia sale bien."],
+    ["Al omitirse (Upon skip)", false, "Se ejecuta cuando la actividad anterior no se ejecutó."],
+  ],
+  exp: "Las cuatro condiciones: **éxito**, **fallo**, **completado** (cualquiera de los dos) y **omitido**. Cuidado: una rama de error que termina bien puede dejar el pipeline en estado \"correcto\" aunque algo haya fallado.",
+  ref: [["Actividades de pipelines", "https://learn.microsoft.com/en-us/fabric/data-factory/activity-overview"]] },
+
+{ id: "2-26", d: 2, tipo: "una",
+  q: "En un pipeline, el notebook **C** debe ejecutarse solo cuando **A y B** terminen bien. A y B corren en paralelo. ¿Cómo lo conecta?",
+  ops: [
+    ["Una flecha \"Al tener éxito\" de A a C y otra de B a C.", true, "Varias dependencias hacia una actividad se evalúan como Y (AND): C espera a las dos."],
+    ["Solo una flecha de A a C; B corre aparte.", false, "C podría empezar antes de que B termine."],
+    ["Una flecha \"Al completarse\" de A a C y otra de B a C.", false, "C correría aunque A o B fallaran."],
+    ["Poner A, B y C dentro de un ForEach.", false, "ForEach repite actividades sobre una lista; no define esta dependencia."],
+  ],
+  exp: "Cuando una actividad recibe flechas de **varias actividades distintas**, se ejecuta cuando **todas** cumplen su condición (Y lógico).",
+  ref: [["Actividades de pipelines", "https://learn.microsoft.com/en-us/fabric/data-factory/activity-overview"], ["Dependencias y manejo de errores", "https://learn.microsoft.com/en-us/azure/data-factory/tutorial-pipeline-failure-error-handling"]] },
+
+{ id: "2-27", d: 2, tipo: "una",
+  q: "Después de cargar las dimensiones con un Dataflow, un pipeline debe ejecutar el procedimiento `dbo.sp_cargar_gold` del warehouse y, al final, actualizar el modelo semántico. ¿Qué actividades usa, en orden?",
+  ops: [
+    ["Dataflow → Procedimiento almacenado → Modelo semántico (actualizar)", true, "Cada paso tiene su actividad nativa en el pipeline."],
+    ["Dataflow → Notebook → Copy", false, "El notebook no es la forma directa de ejecutar un procedimiento del warehouse, y Copy no actualiza modelos."],
+    ["Copy → Lookup → Web", false, "No ejecutan un procedimiento ni actualizan el modelo de forma nativa."],
+    ["Dataflow → Script → Outlook", false, "Outlook envía correos; no actualiza el modelo."],
+  ],
+  exp: "Los pipelines orquestan elementos de Fabric: **Dataflow**, **Notebook**, **Procedimiento almacenado**, **Modelo semántico** (actualizar), además de Copy, Lookup, ForEach, If y otras.",
+  ref: [["Actividades de pipelines", "https://learn.microsoft.com/en-us/fabric/data-factory/activity-overview"]] },
+
+// ---------- Dataflow Gen2 ----------
+{ id: "2-28", d: 2, tipo: "una",
+  q: "Un Dataflow Gen2 carga el archivo de ventas del día a una tabla del lakehouse. Cada día debe **agregar** las filas nuevas y conservar las anteriores. ¿Qué método de actualización configura en el destino?",
+  ops: [
+    ["Anexar (Append)", true, "Agrega las filas nuevas a las existentes."],
+    ["Reemplazar (Replace)", false, "Borraría lo anterior y dejaría solo el día actual."],
+    ["Configuración automática con reemplazo diario", false, "Seguiría reemplazando los datos."],
+    ["Ninguno: los Dataflows no pueden escribir en lakehouses.", false, "Sí pueden: lakehouse, warehouse y otros destinos."],
+  ],
+  exp: "En los destinos de Dataflow Gen2: **Reemplazar** borra y vuelve a cargar; **Anexar** agrega. Para cargas diarias acumulativas: anexar.",
+  ref: [["Destinos de datos de Dataflow Gen2", "https://learn.microsoft.com/en-us/fabric/data-factory/dataflow-gen2-data-destinations-and-managed-settings"]] },
+
+{ id: "2-29", d: 2, tipo: "una",
+  q: "Un Dataflow Gen2 que lee una base SQL se volvió muy lento. En el editor ve que, a partir de un paso con una columna personalizada, los indicadores de **plegado de consultas** pasan a rojo. ¿Qué recomienda?",
+  ops: [
+    ["Mover los filtros y las agregaciones **antes** de ese paso, para que se plieguen al origen.", true, "Así la base hace el trabajo pesado y devuelve menos filas."],
+    ["Aumentar la frecuencia de actualización.", false, "No cambia cuánto trabajo hace cada ejecución."],
+    ["Quitar el destino de datos.", false, "No resuelve el procesamiento lento."],
+    ["Convertir todas las columnas a texto.", false, "Suele romper aún más el plegado."],
+  ],
+  exp: "El **plegado de consultas** traduce los pasos de Power Query a la consulta del origen. Cuando un paso no se pliega, todo lo que viene después se procesa en el motor del Dataflow. Filtrar y reducir columnas **antes** de esos pasos mejora mucho el rendimiento.",
+  ref: [["Conceptos básicos del plegado de consultas", "https://learn.microsoft.com/en-us/power-query/query-folding-basics"]] },
+
+// ---------- Warehouse ----------
+{ id: "2-30", d: 2, tipo: "una",
+  q: "Necesita cargar, **con T-SQL**, archivos Parquet de una cuenta de Azure Storage a una tabla de un warehouse de Fabric, con el mejor rendimiento. ¿Qué instrucción usa?",
+  ops: [
+    ["`COPY INTO`", true, "Es la instrucción de ingesta masiva desde almacenamiento externo hacia el warehouse."],
+    ["`BULK INSERT` desde una carpeta local", false, "El warehouse no lee archivos de su computadora."],
+    ["`INSERT INTO ... VALUES` por cada fila", false, "Extremadamente lento para volúmenes grandes."],
+    ["`CREATE EXTERNAL TABLE` y luego `UPDATE`", false, "No es el método de carga recomendado en el warehouse de Fabric."],
+  ],
+  exp: "En el warehouse: **COPY INTO** para cargas masivas desde almacenamiento; **CTAS** e **INSERT…SELECT** para transformar a partir de otras tablas; pipelines y Dataflows como alternativas sin código.",
+  ref: [["COPY INTO (Transact-SQL)", "https://learn.microsoft.com/en-us/sql/t-sql/statements/copy-into-transact-sql?view=fabric"]] },
+
+{ id: "2-31", d: 2, tipo: "una",
+  q: "Quiere probar cambios sobre `fact_ventas` del warehouse sin afectar la tabla real y **sin duplicar** el almacenamiento. ¿Qué hace?",
+  ops: [
+    ["`CREATE TABLE dbo.fact_ventas_prueba AS CLONE OF dbo.fact_ventas;`", true, "Crea un clon sin copia: solo copia metadatos y apunta a los mismos archivos."],
+    ["`SELECT * INTO dbo.fact_ventas_prueba FROM dbo.fact_ventas;`", false, "Copia todos los datos."],
+    ["Exportar la tabla a CSV e importarla de nuevo.", false, "Duplica los datos y es lento."],
+    ["Crear una vista sobre la tabla.", false, "Una vista no permite modificar datos de prueba sin afectar la tabla."],
+  ],
+  exp: "Los **clones de tabla sin copia** (zero-copy clone) del warehouse sirven para pruebas, desarrollo o conservar una foto de la tabla. Los cambios posteriores en el clon no afectan al original.",
+  ref: [["Clonar tablas en el warehouse", "https://learn.microsoft.com/en-us/fabric/data-warehouse/clone-table"]] },
+
+{ id: "2-32", d: 2, tipo: "una",
+  q: "En un warehouse quiere unir su tabla `dbo.metas` con la tabla `dbo.pedidos` del lakehouse `lh_silver`, que está **en el mismo workspace**. ¿Qué hace?",
+  ops: [
+    ["Copiar `pedidos` al warehouse con un pipeline.", false, "No hace falta duplicar los datos."],
+    ["Consultarla directamente con un nombre de tres partes: `lh_silver.dbo.pedidos`.", true, "Las consultas entre bases de datos del mismo workspace funcionan sin copiar."],
+    ["Crear un acceso directo dentro del warehouse.", false, "No es necesario para consultar entre elementos del mismo workspace."],
+    ["No se puede: un warehouse solo consulta sus propias tablas.", false, "Sí puede consultar el punto de conexión SQL de otros lakehouses y warehouses."],
+  ],
+  exp: "El warehouse puede consultar otros warehouses y puntos de conexión de análisis SQL **del mismo workspace** con nombres de tres partes (`base.esquema.tabla`), sin mover datos.",
+  ref: [["Consultas en el warehouse", "https://learn.microsoft.com/en-us/fabric/data-warehouse/query-warehouse"]] },
+
+{ id: "2-33", d: 2, tipo: "una",
+  q: "En el warehouse necesita un objeto reutilizable que reciba un **parámetro** (`@cedi`) y devuelva filas que se puedan usar en el `FROM` de otras consultas, con `JOIN`. ¿Qué crea?",
+  ops: [
+    ["Una vista.", false, "Las vistas no reciben parámetros."],
+    ["Un procedimiento almacenado.", false, "Recibe parámetros, pero su resultado no se puede usar en el FROM de otra consulta."],
+    ["Una función con valores de tabla en línea (inline table-valued function).", true, "Recibe parámetros y se usa como una tabla en el FROM."],
+    ["Una tabla temporal.", false, "Existe solo durante la sesión y no es reutilizable."],
+  ],
+  exp: "**Vista**: consulta guardada, sin parámetros. **Función de tabla**: con parámetros y usable en el FROM. **Procedimiento**: lógica con parámetros, puede modificar datos, pero no se usa como tabla.",
+  ref: [["CREATE FUNCTION (Transact-SQL)", "https://learn.microsoft.com/en-us/sql/t-sql/statements/create-function-sql-data-warehouse?view=fabric"]] },
+
+{ id: "2-34", d: 2, tipo: "una",
+  q: "Un notebook acaba de crear una tabla nueva en el lakehouse. Al consultarla en el **punto de conexión de análisis SQL** un minuto después, la tabla todavía no aparece. ¿Qué sucede?",
+  ops: [
+    ["El punto de conexión sincroniza los metadatos de Delta con un pequeño retraso; hay que esperar o forzar la actualización.", true, "La sincronización de metadatos no es instantánea."],
+    ["Las tablas creadas con Spark nunca son visibles por SQL.", false, "Las tablas Delta de Tables se exponen en el punto de conexión."],
+    ["Hay que crear la tabla de nuevo con T-SQL.", false, "No se puede escribir por ese punto de conexión, y no hace falta."],
+    ["El notebook debe ejecutar `REFRESH TABLE` en el warehouse.", false, "No aplica."],
+  ],
+  exp: "El punto de conexión de análisis SQL detecta las tablas Delta del lakehouse automáticamente, pero con un **retraso de sincronización**. Si una tabla recién escrita no aparece, se espera o se actualizan los metadatos.",
+  ref: [["Punto de conexión de análisis SQL", "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint"]] },
+
+{ id: "2-35", d: 2, tipo: "una",
+  q: "Un notebook une `fact_ventas` (900 millones de filas) con `dim_canal` (4 filas) y tarda mucho por el **shuffle**. ¿Qué mejora aplica?",
+  ops: [
+    ["Un *broadcast join* de `dim_canal`.", true, "Envía la tabla pequeña a todos los nodos y evita reordenar la tabla grande."],
+    ["Particionar `dim_canal` por `canal_id`.", false, "La tabla pequeña no es el problema."],
+    ["Convertir `fact_ventas` a pandas.", false, "No cabe en la memoria de un solo nodo."],
+    ["Ejecutar `VACUUM` antes del join.", false, "No afecta el join."],
+  ],
+  exp: "Unir una tabla enorme con una pequeña: **broadcast** (`broadcast(df_pequeno)`). Spark lo hace automáticamente por debajo de cierto tamaño, pero se puede forzar.",
+  ref: [["Broadcast en PySpark", "https://spark.apache.org/docs/latest/api/python/reference/pyspark.sql/api/pyspark.sql.functions.broadcast.html"]] },
+
+{ id: "2-36", d: 2, tipo: "una",
+  q: "Un reporte en Direct Lake usa una tabla de hechos con 2 000 millones de filas a nivel de transacción, pero **todos** los visuales muestran ventas por **mes y categoría**. El modelo excede los límites y se vuelve lento. ¿Qué cambio en la capa Gold es más efectivo?",
+  ops: [
+    ["Crear una tabla agregada por mes y categoría y usarla en el modelo.", true, "Reduce las filas en varios órdenes de magnitud sin perder lo que el reporte necesita."],
+    ["Agregar más columnas de texto a la tabla de hechos.", false, "Aumenta el tamaño y empeora el rendimiento."],
+    ["Desnormalizar todas las dimensiones dentro de la tabla de hechos.", false, "Agranda la tabla de hechos."],
+    ["Quitar V-Order de la tabla.", false, "V-Order ayuda a Direct Lake; quitarlo lo haría más lento."],
+  ],
+  exp: "**Agregar** en la capa Gold al grano que usan los reportes es una de las optimizaciones más efectivas. La tabla detallada puede seguir existiendo para quien la necesite.",
+  ref: [["Direct Lake: visión general", "https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview"]] },
+];
+
+// Dominio 3 · Implementar y administrar modelos semánticos (20–25 %)
+const D3 = [
+{ id: "3-01", d: 3, tipo: "una",
+  q: "Las tablas Gold son Delta en un lakehouse, con cientos de millones de filas. Los reportes deben mostrar los datos nuevos **minutos después de cada carga**, sin programar actualizaciones de importación, y con un rendimiento cercano a Import. ¿Qué modo de almacenamiento elige?",
+  ops: [
+    ["Import", false, "Rápido, pero requiere actualizaciones que copian los datos al modelo; no refleja la carga en minutos sin actualizar."],
+    ["DirectQuery", false, "Siempre está al día, pero cada visual consulta el origen: más lento."],
+    ["Direct Lake", true, "Lee directamente los archivos Delta de OneLake con el motor en memoria: datos al día y alto rendimiento."],
+    ["Dual", false, "Es para dimensiones en modelos compuestos, no una solución para todo el modelo."],
+  ],
+  exp: "**Direct Lake** combina lo mejor de Import (velocidad del motor VertiPaq) y DirectQuery (sin copiar datos ni actualizaciones programadas largas). Requiere tablas Delta en OneLake.",
+  ref: [["Direct Lake: visión general", "https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview"]] },
+
+{ id: "3-02", d: 3, tipo: "una",
+  q: "Un modelo semántico en **Direct Lake sobre el punto de conexión SQL** incluye una tabla que, en realidad, es una **vista SQL** del warehouse. ¿Qué pasa con las consultas a esa tabla (con la configuración predeterminada)?",
+  ops: [
+    ["Recurren (fallback) a DirectQuery.", true, "Direct Lake lee tablas Delta; las vistas se resuelven con DirectQuery cuando el modelo lo permite."],
+    ["Se leen en Direct Lake igual que una tabla.", false, "Una vista no es una tabla Delta que se pueda leer directamente."],
+    ["El modelo no permite agregar vistas.", false, "Se pueden agregar, pero con este comportamiento."],
+    ["Se importan automáticamente cada hora.", false, "Direct Lake no programa importaciones."],
+  ],
+  exp: "En **Direct Lake sobre SQL**, las consultas recurren a **DirectQuery** con vistas SQL, con seguridad definida en el punto de conexión SQL o al superar los límites de la capacidad. Se controla con la propiedad **DirectLakeBehavior**: Automático, solo Direct Lake o solo DirectQuery.",
+  ref: [["Direct Lake: visión general", "https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview"]] },
+
+{ id: "3-03", d: 3, tipo: "varias", n: 2,
+  q: "Un modelo compuesto tiene una tabla de hechos de 5 000 millones de filas en **DirectQuery**. Casi todos los visuales muestran totales por mes y categoría y son lentos. Quiere acelerarlos sin importar la tabla completa. ¿Qué **dos** acciones toma? (Seleccione dos.)",
+  ops: [
+    ["Crear una tabla agregada por mes y categoría en modo **Import** y configurarla con **Administrar agregaciones**.", true, "Los visuales de alto nivel responden desde la agregación en memoria."],
+    ["Poner las dimensiones relacionadas en modo **Dual**.", true, "Pueden actuar como Import con la agregación y como DirectQuery con el detalle."],
+    ["Cambiar todas las relaciones a filtrado bidireccional.", false, "No acelera y puede crear ambigüedad."],
+    ["Pasar la tabla de hechos completa a Import.", false, "Justo lo que se quiere evitar por su tamaño."],
+  ],
+  exp: "Patrón de **agregaciones**: tabla resumida en Import + detalle en DirectQuery + dimensiones en **Dual**. El motor usa la agregación cuando puede y va al detalle solo cuando hace falta.",
+  ref: [["Agregaciones en Power BI", "https://learn.microsoft.com/en-us/power-bi/transform-model/aggregations-advanced"], ["Modo de almacenamiento", "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-storage-mode"]] },
+
+{ id: "3-04", d: 3, tipo: "una",
+  q: "Un modelo semántico en Import, publicado en una capacidad de Fabric, va a crecer por encima de **10 GB**. ¿Qué configuración del modelo necesita?",
+  ops: [
+    ["El formato de almacenamiento de **modelo semántico grande**.", true, "Permite que el modelo supere ese tamaño, hasta el límite de memoria de la capacidad."],
+    ["Cambiar a DirectQuery todas las tablas.", false, "Resolvería el tamaño, pero cambia el rendimiento y no es lo que se pide."],
+    ["Una puerta de enlace en modo personal.", false, "No tiene relación con el tamaño del modelo."],
+    ["Dividir el modelo en varios archivos .pbix.", false, "No es una configuración del modelo y complica el mantenimiento."],
+  ],
+  exp: "El **formato de modelo semántico grande** permite modelos de más de 10 GB en capacidades Premium/Fabric. También mejora el rendimiento de las operaciones de escritura por XMLA.",
+  ref: [["Modelos semánticos grandes", "https://learn.microsoft.com/en-us/fabric/enterprise/powerbi/service-premium-large-models"]] },
+
+{ id: "3-05", d: 3, tipo: "orden",
+  q: "Ordene los pasos para configurar la **actualización incremental** de una tabla de ventas en un modelo Import.",
+  orden: [
+    "Crear en Power Query los parámetros `RangeStart` y `RangeEnd`, de tipo Fecha/Hora.",
+    "Filtrar la columna de fecha de la tabla con esos parámetros.",
+    "Definir la directiva: cuántos años guardar y cuántos días actualizar.",
+    "Publicar el modelo en el servicio.",
+    "Ejecutar la primera actualización, que crea las particiones y carga la historia.",
+  ],
+  exp: "Los nombres **RangeStart** y **RangeEnd** son obligatorios y deben ser Fecha/Hora. En Desktop solo se define la directiva; las particiones se crean en el servicio en la primera actualización.",
+  ref: [["Actualización incremental", "https://learn.microsoft.com/en-us/power-bi/connect-data/incremental-refresh-overview"]] },
+
+{ id: "3-06", d: 3, tipo: "una",
+  q: "Configuró la actualización incremental, pero cada actualización sigue leyendo **toda** la tabla del origen. ¿Cuál es la causa más probable?",
+  ops: [
+    ["El filtro por `RangeStart` y `RangeEnd` no se pliega (query folding) al origen.", true, "Sin plegado, Power Query lee todo y filtra después."],
+    ["El modelo está en una capacidad de Fabric.", false, "Las capacidades de Fabric admiten la actualización incremental."],
+    ["Los parámetros se llaman en mayúsculas.", false, "El problema de rendimiento viene del plegado."],
+    ["La tabla tiene una relación con `dim_fecha`.", false, "Las relaciones no afectan cómo se lee el origen."],
+  ],
+  exp: "La actualización incremental depende del **plegado de consultas**: el filtro de fechas tiene que llegar al origen como un WHERE. Si no se pliega, se pierde el beneficio.",
+  ref: [["Actualización incremental", "https://learn.microsoft.com/en-us/power-bi/connect-data/incremental-refresh-overview"]] },
+
+{ id: "3-07", d: 3, tipo: "una",
+  q: "Esta medida repite el mismo cálculo dos veces:\n```\nCrecimiento % =\nDIVIDE(\n    [Ventas] - CALCULATE([Ventas], SAMEPERIODLASTYEAR(dim_fecha[fecha])),\n    CALCULATE([Ventas], SAMEPERIODLASTYEAR(dim_fecha[fecha]))\n)\n```\n¿Cómo la mejora en legibilidad y rendimiento?",
+  ops: [
+    ["Guardar el cálculo del año anterior en una variable con `VAR` y usarla dos veces después de `RETURN`.", true, "La variable se calcula una vez y el código se lee mejor."],
+    ["Convertir la medida en una columna calculada.", false, "Una columna se evalúa fila por fila y no responde a los filtros del reporte."],
+    ["Reemplazar `DIVIDE` por el operador `/`.", false, "Perdería el manejo de la división entre cero y no evita el cálculo repetido."],
+    ["Usar `SUMX` sobre `dim_fecha`.", false, "Agrega una iteración innecesaria."],
+  ],
+  exp: "Las **variables** (`VAR … RETURN`) evitan repetir expresiones, facilitan la depuración y suelen mejorar el rendimiento, porque cada variable se evalúa una sola vez en su contexto.",
+  ref: [["Usar variables en DAX", "https://learn.microsoft.com/en-us/dax/best-practices/dax-variables"]] },
+
+{ id: "3-08", d: 3, tipo: "una",
+  q: "La tabla `fact_ventas` tiene `cantidad`, `precio_unitario` y `costo_unitario`, pero no tiene una columna de margen. ¿Qué medida calcula correctamente el margen total?",
+  ops: [
+    ["`SUM(fact_ventas[cantidad]) * (SUM(fact_ventas[precio_unitario]) - SUM(fact_ventas[costo_unitario]))`", false, "Multiplica totales entre sí: da un resultado sin sentido."],
+    ["`SUMX(fact_ventas, fact_ventas[cantidad] * (fact_ventas[precio_unitario] - fact_ventas[costo_unitario]))`", true, "El iterador calcula el margen de cada fila y después suma."],
+    ["`AVERAGE(fact_ventas[precio_unitario]) - AVERAGE(fact_ventas[costo_unitario])`", false, "Es un margen unitario promedio, no el margen total."],
+    ["`CALCULATE(SUM(fact_ventas[cantidad]), fact_ventas[precio_unitario] > fact_ventas[costo_unitario])`", false, "Cuenta unidades, no calcula margen."],
+  ],
+  exp: "Cuando el cálculo debe hacerse **fila por fila** antes de sumar, se usa un **iterador** (SUMX, AVERAGEX, MAXX…). Sumar primero y multiplicar después da otro resultado.",
+  ref: [["SUMX", "https://learn.microsoft.com/en-us/dax/sumx-function-dax"]] },
+
+{ id: "3-09", d: 3, tipo: "una",
+  q: "Necesita una medida con las ventas de la categoría **Lácteos**, que muestre ese valor **aunque el usuario elija otra categoría** en un segmentador. ¿Cuál es correcta?",
+  ops: [
+    ["`CALCULATE([Ventas], dim_categoria[nombre] = \"Lácteos\")`", true, "El filtro de CALCULATE reemplaza el filtro existente sobre esa columna."],
+    ["`CALCULATE([Ventas], KEEPFILTERS(dim_categoria[nombre] = \"Lácteos\"))`", false, "KEEPFILTERS respeta el segmentador: con otra categoría elegida, daría vacío."],
+    ["`FILTER(fact_ventas, RELATED(dim_categoria[nombre]) = \"Lácteos\")`", false, "Devuelve una tabla, no un valor; además seguiría afectada por el segmentador."],
+    ["`IF(SELECTEDVALUE(dim_categoria[nombre]) = \"Lácteos\", [Ventas])`", false, "Solo muestra un valor cuando el usuario elige Lácteos."],
+  ],
+  exp: "Un filtro booleano en **CALCULATE** sobrescribe los filtros que había sobre **esa misma columna**. Con **KEEPFILTERS** se combina con ellos (intersección).",
+  ref: [["CALCULATE", "https://learn.microsoft.com/en-us/dax/calculate-function-dax"], ["KEEPFILTERS", "https://learn.microsoft.com/en-us/dax/keepfilters-function-dax"]] },
+
+{ id: "3-10", d: 3, tipo: "una",
+  q: "En una matriz con la jerarquía Categoría → Producto, una medida debe mostrar el % sobre la categoría **solo en las filas de producto**, y quedar en blanco en las filas de categoría y en el total. ¿Qué función usa para saber en qué nivel está?",
+  ops: [
+    ["`ISINSCOPE(dim_producto[producto])`", true, "Devuelve verdadero cuando la columna es el nivel que se está agrupando en esa celda."],
+    ["`HASONEVALUE(dim_producto[producto])`", false, "Puede ser verdadero también en otros niveles, por ejemplo con un filtro que deja un solo producto."],
+    ["`RANKX(ALL(dim_producto), [Ventas])`", false, "Calcula posiciones, no el nivel de la jerarquía."],
+    ["`USERELATIONSHIP(...)`", false, "Activa una relación inactiva; no tiene que ver con el nivel."],
+  ],
+  exp: "Las **funciones de información** como **ISINSCOPE**, HASONEVALUE, ISFILTERED o SELECTEDVALUE permiten que una medida se comporte distinto según el contexto. Para jerarquías en matrices, ISINSCOPE es la más precisa.",
+  ref: [["ISINSCOPE", "https://learn.microsoft.com/en-us/dax/isinscope-function-dax"]] },
+
+{ id: "3-11", d: 3, tipo: "una",
+  q: "En una tabla visual ordenada por mes necesita una medida con las ventas **de la fila anterior** (el mes previo del visual), usando las **funciones de ventana** de DAX. ¿Cuál usa?",
+  ops: [
+    ["`OFFSET`", true, "Devuelve la fila a una distancia relativa de la actual, por ejemplo -1 para la anterior."],
+    ["`INDEX`", false, "Devuelve una fila por posición absoluta (la primera, la última…)."],
+    ["`WINDOW`", false, "Devuelve un rango de filas, útil para acumulados o promedios móviles."],
+    ["`RANKX`", false, "Calcula la posición de un valor, no devuelve otra fila."],
+  ],
+  exp: "Funciones de ventana de DAX: **OFFSET** (relativa: anterior o siguiente), **INDEX** (posición absoluta) y **WINDOW** (rango: acumulados, móviles). Trabajan sobre filas ordenadas y particionadas.",
+  ref: [["OFFSET", "https://learn.microsoft.com/en-us/dax/offset-function-dax"], ["WINDOW", "https://learn.microsoft.com/en-us/dax/window-function-dax"]] },
+
+{ id: "3-12", d: 3, tipo: "una",
+  q: "El modelo tiene 30 medidas (ventas, margen, unidades…). Gerencia quiere ver cada una como **acumulado del año**, **año anterior** y **variación %**, sin crear 90 medidas nuevas. ¿Qué implementa?",
+  ops: [
+    ["Un **grupo de cálculo** con los elementos YTD, Año anterior y Variación %.", true, "Aplica la misma lógica a cualquier medida, sin duplicarlas."],
+    ["Un parámetro de campo.", false, "Permite elegir qué medida o columna mostrar, pero no transforma su cálculo."],
+    ["Una cadena de formato dinámica.", false, "Cambia cómo se muestra un valor, no su cálculo."],
+    ["90 columnas calculadas.", false, "No responderían a los filtros como las medidas."],
+  ],
+  exp: "Los **grupos de cálculo** aplican transformaciones reutilizables (inteligencia de tiempo, conversión de moneda…) sobre las medidas existentes con `SELECTEDMEASURE()`.",
+  ref: [["Grupos de cálculo", "https://learn.microsoft.com/en-us/power-bi/transform-model/calculation-groups"]] },
+
+{ id: "3-13", d: 3, tipo: "una",
+  q: "Los usuarios quieren elegir con un segmentador si el eje de un gráfico muestra **Categoría**, **Provincia** o **Canal**, sin crear tres gráficos. ¿Qué usa?",
+  ops: [
+    ["Un parámetro de campo.", true, "Permite cambiar dinámicamente las columnas o medidas de un visual."],
+    ["Un grupo de cálculo.", false, "Modifica medidas, no la columna del eje."],
+    ["Marcadores con tres gráficos ocultos.", false, "Funciona, pero es más complejo de mantener."],
+    ["Una relación inactiva por cada columna.", false, "No cambia la columna del eje."],
+  ],
+  exp: "**Parámetros de campo**: el usuario elige qué dimensiones o medidas ve un visual. **Grupos de cálculo**: cambian cómo se calcula una medida. No hay que confundirlos.",
+  ref: [["Parámetros de campo", "https://learn.microsoft.com/en-us/power-bi/create-reports/power-bi-field-parameters"]] },
+
+{ id: "3-14", d: 3, tipo: "una",
+  q: "Una medida devuelve montos en colones o en dólares según la moneda que elija el usuario. El número debe mostrarse con **₡** o **$** según esa elección, y seguir siendo un número para los gráficos. ¿Qué usa?",
+  ops: [
+    ["Una cadena de formato dinámica en la medida.", true, "El formato se calcula con una expresión DAX y el valor sigue siendo numérico."],
+    ["`FORMAT([Monto], \"₡#,##0\")`", false, "Devuelve texto: el visual ya no puede graficarlo como número."],
+    ["Dos medidas y un marcador.", false, "Más trabajo y peor experiencia."],
+    ["Un tema de reporte.", false, "Los temas no dependen de la selección del usuario."],
+  ],
+  exp: "Las **cadenas de formato dinámicas** separan el valor (numérico) de cómo se muestra (calculado con DAX). Con FORMAT el resultado pasa a ser texto.",
+  ref: [["Cadenas de formato dinámicas", "https://learn.microsoft.com/en-us/power-bi/create-reports/desktop-dynamic-format-strings"]] },
+
+{ id: "3-15", d: 3, tipo: "una",
+  q: "Cada vendedor debe ver **solo sus clientes**. La tabla `dim_vendedor` tiene la columna `correo`, con el mismo correo con el que cada vendedor inicia sesión en Fabric. ¿Qué filtro DAX pone en el rol de seguridad sobre `dim_vendedor`?",
+  ops: [
+    ["`[correo] = USERPRINCIPALNAME()`", true, "Compara cada fila con el usuario que consulta: un solo rol sirve para todos."],
+    ["`[correo] = \"ana@empresa.com\"`", false, "Es estático: habría que crear un rol por vendedor."],
+    ["`[correo] = USERNAME() && ISFILTERED(dim_vendedor)`", false, "Agrega una condición que no corresponde."],
+    ["`USERPRINCIPALNAME() IN VALUES(dim_cliente[nombre])`", false, "Compara el usuario con nombres de clientes."],
+  ],
+  exp: "La **RLS dinámica** usa **USERPRINCIPALNAME()** (el UPN del usuario, normalmente su correo) contra una columna del modelo. El filtro se propaga por las relaciones hacia las demás tablas.",
+  ref: [["Seguridad a nivel de fila", "https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security"]] },
+
+{ id: "3-16", d: 3, tipo: "una",
+  q: "Publicó un modelo con RLS dinámica. Antes de darlo a conocer quiere comprobar **qué vería un vendedor específico**. ¿Qué hace?",
+  ops: [
+    ["En el servicio, en la seguridad del modelo, usar **Probar como rol** e indicar ese usuario.", true, "Muestra el reporte como lo vería esa persona con ese rol."],
+    ["Pedirle al vendedor su contraseña e iniciar sesión como él.", false, "Inseguro y contrario a las políticas."],
+    ["Quitar la RLS y revisar los totales.", false, "No valida lo que ve cada usuario."],
+    ["Abrir el modelo con DAX Studio sin rol.", false, "Vería todos los datos."],
+  ],
+  exp: "**Probar como rol** (en Desktop: *Ver como*) permite validar RLS y OLS simulando a otro usuario, sin conocer su contraseña.",
+  ref: [["Seguridad a nivel de fila", "https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security"]] },
+
+{ id: "3-17", d: 3, tipo: "una",
+  q: "El rol **Comercial** no debe poder ver la columna `costo_unitario` en **ningún** reporte ni consulta, aunque arme sus propios visuales. ¿Qué implementa?",
+  ops: [
+    ["Seguridad a nivel de objeto (OLS) sobre esa columna, definida por ejemplo con Tabular Editor o la vista TMDL.", true, "Oculta y protege la columna para ese rol en cualquier consulta."],
+    ["RLS con el filtro `[costo_unitario] = 0`.", false, "RLS filtra filas, no columnas."],
+    ["Ocultar la columna en la vista de informe.", false, "Sigue siendo accesible: ocultar no es seguridad."],
+    ["Una perspectiva sin esa columna.", false, "Las perspectivas simplifican la vista, pero no son un mecanismo de seguridad."],
+  ],
+  exp: "**RLS** = qué **filas** ve cada usuario. **OLS** = qué **tablas o columnas** existen para él. OLS se define en la vista TMDL de Power BI Desktop o con herramientas externas como Tabular Editor, y se valida con *Probar como rol*. Aplica a usuarios con rol Viewer del workspace o con acceso solo al modelo o la app.",
+  ref: [["Seguridad a nivel de objeto", "https://learn.microsoft.com/en-us/fabric/security/service-admin-object-level-security"]] },
+
+{ id: "3-18", d: 3, tipo: "una",
+  q: "El modelo ocupa demasiada memoria. ¿Qué herramienta le muestra **qué tablas y columnas ocupan más espacio** y su cardinalidad?",
+  ops: [
+    ["DAX Studio, con las métricas de VertiPaq (VertiPaq Analyzer).", true, "Muestra tamaño, cardinalidad y codificación por columna."],
+    ["El analizador de rendimiento de Power BI Desktop.", false, "Mide tiempos de los visuales, no el tamaño de las columnas."],
+    ["El análisis de impacto.", false, "Muestra dependencias entre elementos."],
+    ["La vista de linaje.", false, "Muestra el flujo de datos entre elementos."],
+  ],
+  exp: "**DAX Studio**: métricas de VertiPaq y tiempos del servidor (motor de fórmulas y motor de almacenamiento). **Tabular Editor**: editar el modelo y analizador de procedimientos recomendados. **Analizador de rendimiento**: qué visual es lento.",
+  ref: [["Herramientas externas en Power BI Desktop", "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-external-tools"]] },
+
+{ id: "3-19", d: 3, tipo: "una",
+  q: "Quiere revisar automáticamente el modelo contra reglas como \"no usar relaciones bidireccionales\", \"ocultar las claves foráneas\" o \"toda medida con formato\". ¿Qué usa?",
+  ops: [
+    ["El Best Practice Analyzer de Tabular Editor.", true, "Evalúa el modelo contra un conjunto de reglas y puede corregir algunas automáticamente."],
+    ["DAX Studio Server Timings.", false, "Mide el tiempo de las consultas, no revisa reglas del modelo."],
+    ["El analizador de rendimiento.", false, "Mide visuales."],
+    ["El centro de supervisión.", false, "Muestra ejecuciones, no la calidad del modelo."],
+  ],
+  exp: "**Tabular Editor 2** sirve para editar el modelo de forma masiva (grupos de cálculo, OLS, scripts) y para aplicar reglas de calidad con el **Best Practice Analyzer**.",
+  ref: [["Herramientas externas en Power BI Desktop", "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-external-tools"]] },
+
+{ id: "3-20", d: 3, tipo: "una",
+  q: "VertiPaq Analyzer muestra que la columna `fecha_hora_entrega` (fecha con hora, minutos y segundos) es la más pesada del modelo. Los reportes solo analizan por día y por hora. ¿Qué hace?",
+  ops: [
+    ["Separarla en una columna de fecha y otra de hora (o eliminarla si no se usa).", true, "Reduce la cardinalidad de millones de valores distintos a unos miles."],
+    ["Cambiarla a tipo texto.", false, "El texto comprime peor."],
+    ["Marcarla como oculta.", false, "Ocultar no reduce su tamaño."],
+    ["Ordenarla por otra columna.", false, "No cambia la cardinalidad."],
+  ],
+  exp: "VertiPaq comprime por **cardinalidad**: menos valores distintos ocupan menos memoria. Separar fecha y hora es una de las optimizaciones más efectivas.",
+  ref: [["Técnicas para reducir datos", "https://learn.microsoft.com/en-us/power-bi/guidance/import-modeling-data-reduction"]] },
+
+{ id: "3-21", d: 3, tipo: "una",
+  q: "La tabla `fact_inventario_diario` guarda el stock de cada producto al cierre de cada día. En un visual por mes, la medida `SUM(stock)` suma los 30 días y da un valor inflado. ¿Qué medida muestra el **stock al cierre** del período?",
+  ops: [
+    ["`CALCULATE(SUM(fact_inventario_diario[stock]), LASTDATE(dim_fecha[fecha]))`", true, "Toma solo el último día del período filtrado: es una medida semiaditiva."],
+    ["`AVERAGE(fact_inventario_diario[stock])`", false, "Da el promedio, no el cierre."],
+    ["`SUMX(dim_fecha, SUM(fact_inventario_diario[stock]))`", false, "Sin CALCULATE no hay transición de contexto: repite el total del período por cada día."],
+    ["`MAX(fact_inventario_diario[stock])`", false, "Da el mayor valor del período, no el del cierre."],
+  ],
+  exp: "Los saldos (inventario, cuentas) son **semiaditivos**: se suman por producto o bodega, pero no a lo largo del tiempo. Se usa el último día con `LASTDATE`, `LASTNONBLANK` o `CLOSINGBALANCEMONTH`.",
+  ref: [["Funciones de inteligencia de tiempo", "https://learn.microsoft.com/en-us/dax/time-intelligence-functions-dax"]] },
+];
+
+// Dominio 4 · Explorar y analizar datos (20–25 %)
+const D4 = [
+{ id: "4-01", d: 4, tipo: "una",
+  q: "La gerencia pregunta: **\"¿Por qué bajaron las ventas en Limón el mes pasado?\"**. ¿Qué tipo de análisis responde esa pregunta?",
+  ops: [
+    ["Descriptivo", false, "Responde qué pasó (por ejemplo, cuánto se vendió)."],
+    ["Diagnóstico", true, "Busca las causas de lo que pasó."],
+    ["Predictivo", false, "Estima qué va a pasar."],
+    ["Prescriptivo", false, "Recomienda qué hacer."],
+  ],
+  exp: "Los cuatro tipos: **descriptivo** (¿qué pasó?), **diagnóstico** (¿por qué pasó?), **predictivo** (¿qué pasará?) y **prescriptivo** (¿qué deberíamos hacer?).",
+  ref: [] },
+
+{ id: "4-02", d: 4, tipo: "una",
+  q: "Quiere que el reporte muestre automáticamente **qué factores** (provincia, canal, tipo de cliente, días de crédito) **aumentan más la probabilidad** de que una entrega no cumpla OTIF. ¿Qué visual usa?",
+  ops: [
+    ["Influenciadores clave (Key influencers)", true, "Analiza qué factores impulsan un resultado y los ordena por impacto."],
+    ["Gráfico de líneas con pronóstico", false, "Proyecta valores futuros; no explica causas."],
+    ["Tarjeta", false, "Muestra un solo valor."],
+    ["Gráfico de dispersión sin configuración adicional", false, "Muestra la relación entre dos medidas, pero no ordena factores por impacto."],
+  ],
+  exp: "**Influenciadores clave** y el **árbol de descomposición** son visuales de análisis **diagnóstico**: ayudan a entender por qué cambia una métrica.",
+  ref: [["Visual de influenciadores clave", "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-influencers"]] },
+
+{ id: "4-03", d: 4, tipo: "una",
+  q: "En un gráfico de líneas de ventas mensuales, quiere mostrar una **proyección de los próximos 3 meses** con su intervalo de confianza, sin escribir código. ¿Qué usa?",
+  ops: [
+    ["El panel **Análisis** del visual → **Previsión** (Forecast).", true, "Agrega una proyección con intervalo de confianza al gráfico de líneas."],
+    ["Una línea de tendencia.", false, "Muestra la tendencia de los datos existentes, no un pronóstico con intervalo."],
+    ["El visual de influenciadores clave.", false, "Explica factores, no proyecta."],
+    ["Una medida con `DATEADD`.", false, "Desplaza fechas existentes, no pronostica."],
+  ],
+  exp: "La **previsión** del panel de análisis es una forma rápida de agregar análisis **predictivo** a un visual. Para predicciones más complejas se usan modelos de ML y se escriben sus resultados en una tabla.",
+  ref: [["Panel de análisis", "https://learn.microsoft.com/en-us/power-bi/transform-model/desktop-analytics-pane"]] },
+
+{ id: "4-04", d: 4, tipo: "una",
+  q: "Un científico de datos registró en MLflow un modelo de abandono de clientes. Comercial quiere ver cada semana, en su reporte de Power BI, la probabilidad de abandono de cada cliente. ¿Cuál es el enfoque recomendado?",
+  ops: [
+    ["Puntuar por lotes cada semana (por ejemplo con `PREDICT` o el modelo cargado en un notebook), escribir el resultado en una tabla Delta y agregarla al modelo semántico.", true, "La predicción queda como un dato más, consultable, auditable y programable."],
+    ["Llamar al modelo desde una medida DAX cada vez que se abre el reporte.", false, "DAX no ejecuta modelos de MLflow."],
+    ["Exportar el modelo a Excel y pegar los resultados en el reporte.", false, "Manual y no escalable."],
+    ["Entrenar el modelo de nuevo cada vez que se actualiza el reporte.", false, "Entrenar y predecir son procesos distintos; reentrenar en cada actualización es costoso e innecesario."],
+  ],
+  exp: "Para integrar análisis **predictivo** en un reporte: **puntuación por lotes** (PREDICT o un notebook), resultados en una tabla de Gold y, desde ahí, al modelo semántico. Se programa en un pipeline.",
+  ref: [["Puntuación de modelos con PREDICT", "https://learn.microsoft.com/en-us/fabric/data-science/model-scoring-predict"]] },
+
+{ id: "4-05", d: 4, tipo: "una",
+  q: "¿Cuál de estos es un ejemplo de análisis **prescriptivo**?",
+  ops: [
+    ["Un tablero con las ventas del mes por provincia.", false, "Es descriptivo."],
+    ["Un análisis de por qué subieron las devoluciones.", false, "Es diagnóstico."],
+    ["Un modelo que estima qué clientes van a dejar de comprar.", false, "Es predictivo."],
+    ["Una recomendación de qué 40 clientes visitar esta semana, según el riesgo, el valor del cliente y la capacidad de los vendedores.", true, "Propone una acción concreta optimizando restricciones."],
+  ],
+  exp: "El análisis **prescriptivo** va un paso más allá del predictivo: recomienda **qué hacer**, normalmente combinando predicciones con reglas de negocio o restricciones.",
+  ref: [] },
+
+{ id: "4-06", d: 4, tipo: "una",
+  q: "En un Dataflow Gen2, la vista de **calidad de columna** muestra 100 % de valores válidos en `telefono`, pero usted sabe que hay teléfonos vacíos en la tabla de 200 000 filas. ¿Qué explica la diferencia?",
+  ops: [
+    ["La generación de perfiles se basa, por defecto, en las **primeras 1 000 filas**; hay que cambiarla a todo el conjunto de datos.", true, "Los problemas que están más abajo no se ven en la muestra."],
+    ["La calidad de columna no detecta vacíos.", false, "Sí distingue válidos, error y vacíos."],
+    ["El Dataflow debe publicarse para ver los perfiles.", false, "Los perfiles se ven en el editor."],
+    ["Los teléfonos vacíos se convierten en errores.", false, "Se muestran como vacíos, no como errores."],
+  ],
+  exp: "Las herramientas de **generación de perfiles** de Power Query (calidad, distribución y perfil de columna) trabajan por defecto sobre las primeras 1 000 filas. Se puede cambiar, en la barra de estado, a **todo el conjunto de datos**.",
+  ref: [["Herramientas de generación de perfiles de datos", "https://learn.microsoft.com/en-us/power-query/data-profiling-tools"]] },
+
+{ id: "4-07", d: 4, tipo: "una",
+  q: "En un notebook de Fabric tiene un DataFrame de pandas. Quiere ver rápidamente estadísticas y distribución de cada columna, aplicar limpiezas con clics y **obtener el código Python** de esas limpiezas. ¿Qué usa?",
+  ops: [
+    ["Data Wrangler", true, "Muestra estadísticas por columna, aplica operaciones y genera el código."],
+    ["El analizador de rendimiento", false, "Es de Power BI Desktop, para medir visuales."],
+    ["El editor visual de consultas del warehouse", false, "Es para consultas SQL, no para DataFrames de un notebook."],
+    ["El análisis de impacto", false, "Muestra dependencias entre elementos."],
+  ],
+  exp: "**Data Wrangler** acelera el perfilado y la limpieza en notebooks y deja el código listo para reutilizar. Para Spark, `display(df)` y `df.describe()` también ayudan al perfilado.",
+  ref: [["Data Wrangler", "https://learn.microsoft.com/en-us/fabric/data-science/data-wrangler"]] },
+
+{ id: "4-08", d: 4, tipo: "una",
+  q: "En el warehouse necesita los **3 productos más vendidos de cada categoría**. ¿Qué consulta lo resuelve correctamente?",
+  ops: [
+    ["`SELECT TOP 3 categoria, producto, ventas FROM v ORDER BY ventas DESC`", false, "Devuelve los 3 mejores de todo, no de cada categoría."],
+    ["Una CTE con `ROW_NUMBER() OVER (PARTITION BY categoria ORDER BY ventas DESC) AS rn` y después `WHERE rn <= 3`.", true, "Numera dentro de cada categoría y filtra los 3 primeros."],
+    ["`SELECT categoria, MAX(ventas) FROM v GROUP BY categoria`", false, "Devuelve solo el máximo de cada categoría."],
+    ["`SELECT categoria, producto FROM v WHERE ventas > AVG(ventas)`", false, "No se puede usar AVG en el WHERE y no obtiene un top."],
+  ],
+  exp: "\"Los N primeros **por grupo**\" = función de ventana (**ROW_NUMBER**, RANK o DENSE_RANK) con **PARTITION BY** el grupo, y filtrar en una CTE o subconsulta.",
+  ref: [["ROW_NUMBER (Transact-SQL)", "https://learn.microsoft.com/en-us/sql/t-sql/functions/row-number-transact-sql"]] },
+
+{ id: "4-09", d: 4, tipo: "una",
+  q: "Tiene una tabla con las ventas de cada cliente por mes. Necesita, en cada fila, las ventas **del mes anterior** del mismo cliente, para calcular la variación. ¿Qué función de T-SQL usa?",
+  ops: [
+    ["`LAG(ventas) OVER (PARTITION BY cliente_id ORDER BY mes)`", true, "Trae el valor de la fila anterior dentro de cada cliente."],
+    ["`LEAD(ventas) OVER (PARTITION BY cliente_id ORDER BY mes)`", false, "Trae la fila siguiente, no la anterior."],
+    ["`SUM(ventas) OVER (PARTITION BY cliente_id)`", false, "Da el total del cliente en cada fila."],
+    ["`FIRST_VALUE(ventas) OVER (ORDER BY mes)`", false, "Da el primer valor de toda la tabla."],
+  ],
+  exp: "**LAG** (anterior) y **LEAD** (siguiente) comparan una fila con sus vecinas sin auto-uniones. Son la base de variaciones mes a mes y de la detección de cambios (como en SCD2).",
+  ref: [["LAG (Transact-SQL)", "https://learn.microsoft.com/en-us/sql/t-sql/functions/lag-transact-sql?view=fabric"]] },
+
+{ id: "4-10", d: 4, tipo: "una",
+  q: "Necesita una columna con el **total acumulado** de ventas por fecha (cada día suma todos los anteriores). ¿Qué expresión de T-SQL usa?",
+  ops: [
+    ["`SUM(ventas) OVER (ORDER BY fecha ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)`", true, "Suma desde la primera fila hasta la actual, en orden de fecha."],
+    ["`SUM(ventas) OVER ()`", false, "Da el total general en todas las filas."],
+    ["`SUM(ventas) GROUP BY fecha`", false, "Da el total de cada día, no el acumulado."],
+    ["`COUNT(*) OVER (ORDER BY fecha)`", false, "Cuenta filas, no suma ventas."],
+  ],
+  exp: "Con las funciones de ventana, el **marco** (`ROWS BETWEEN …`) define qué filas entran en el cálculo: acumulados, promedios móviles de 7 días, etc.",
+  ref: [["Cláusula OVER (Transact-SQL)", "https://learn.microsoft.com/en-us/sql/t-sql/queries/select-over-clause-transact-sql?view=fabric"]] },
+
+{ id: "4-11", d: 4, tipo: "una",
+  q: "Necesita la lista de clientes activos que **no hicieron ningún pedido** en los últimos 90 días. ¿Qué consulta es la más adecuada?",
+  ops: [
+    ["`SELECT c.* FROM clientes c WHERE NOT EXISTS (SELECT 1 FROM pedidos p WHERE p.cliente_id = c.cliente_id AND p.fecha >= DATEADD(day, -90, CAST(GETDATE() AS date)))`", true, "Devuelve los clientes para los que no existe ningún pedido reciente."],
+    ["`SELECT c.* FROM clientes c JOIN pedidos p ON p.cliente_id = c.cliente_id WHERE p.fecha < DATEADD(day, -90, GETDATE())`", false, "Devuelve clientes con pedidos antiguos, aunque también tengan pedidos recientes."],
+    ["`SELECT cliente_id FROM pedidos GROUP BY cliente_id HAVING COUNT(*) = 0`", false, "Un cliente sin pedidos no aparece en la tabla de pedidos."],
+    ["`SELECT * FROM clientes WHERE cliente_id NOT IN (SELECT cliente_id FROM clientes)`", false, "Compara la tabla consigo misma: nunca devuelve filas."],
+  ],
+  exp: "\"Los que **no** tienen…\" = **NOT EXISTS** (o un LEFT JOIN con `IS NULL`). Un JOIN normal solo devuelve los que sí tienen coincidencias.",
+  ref: [["EXISTS (Transact-SQL)", "https://learn.microsoft.com/en-us/sql/t-sql/language-elements/exists-transact-sql?view=fabric"]] },
+
+{ id: "4-12", d: 4, tipo: "una",
+  q: "Un analista que **no sabe SQL** necesita unir dos tablas del warehouse, filtrar y agrupar, y guardar el resultado como una vista para reutilizarla. ¿Qué usa?",
+  ops: [
+    ["El editor visual de consultas del warehouse.", true, "Permite construir consultas con una interfaz tipo Power Query y guardarlas como vista."],
+    ["Un notebook de PySpark.", false, "Requiere código."],
+    ["El punto de conexión XMLA.", false, "Es para modelos semánticos."],
+    ["DAX Studio.", false, "Es para consultas DAX sobre modelos."],
+  ],
+  exp: "El **editor visual de consultas** está disponible en el warehouse y en el punto de conexión de análisis SQL: genera SQL sin escribirlo y permite guardar el resultado como vista.",
+  ref: [["Editor visual de consultas", "https://learn.microsoft.com/en-us/fabric/data-warehouse/visual-query-editor"]] },
+
+{ id: "4-13", d: 4, tipo: "una",
+  q: "Quiere consultar un modelo semántico publicado desde **SQL Server Management Studio**, ver sus particiones y ejecutar consultas DAX. ¿Qué cadena de conexión usa?",
+  ops: [
+    ["La dirección del workspace para XMLA: `powerbi://api.powerbi.com/v1.0/myorg/<nombre del workspace>`.", true, "Es el punto de conexión XMLA del workspace."],
+    ["La cadena del punto de conexión de análisis SQL del lakehouse.", false, "Esa conexión es para T-SQL sobre tablas, no para el modelo semántico."],
+    ["La URL del reporte en el navegador.", false, "No es un punto de conexión de datos."],
+    ["La cadena de conexión del Eventstream.", false, "Es para enviar eventos."],
+  ],
+  exp: "El **punto de conexión XMLA** expone los modelos semánticos del workspace a SSMS, DAX Studio, Tabular Editor y Excel. Con él se consulta (DAX/MDX) y, si está en lectura y escritura, se administra el modelo.",
+  ref: [["Conectividad con XMLA", "https://learn.microsoft.com/en-us/fabric/enterprise/powerbi/service-premium-connect-tools"]] },
+
+{ id: "4-14", d: 4, tipo: "una",
+  q: "En la **vista de consultas DAX**, quiere obtener una tabla con las ventas por año y categoría. ¿Qué consulta es válida?",
+  ops: [
+    ["`EVALUATE SUMMARIZECOLUMNS(dim_fecha[anio], dim_categoria[nombre], \"Ventas\", [Ventas])`", true, "EVALUATE devuelve una tabla; SUMMARIZECOLUMNS agrupa y calcula la medida."],
+    ["`SELECT anio, categoria, SUM(ventas) FROM modelo GROUP BY anio, categoria`", false, "Es SQL, no DAX."],
+    ["`[Ventas] BY dim_fecha[anio]`", false, "No es sintaxis DAX."],
+    ["`CALCULATE([Ventas], dim_fecha[anio])`", false, "Devuelve un valor escalar; una consulta DAX debe empezar con EVALUATE y devolver una tabla."],
+  ],
+  exp: "Toda consulta DAX empieza con **EVALUATE** y devuelve una **tabla**. **SUMMARIZECOLUMNS** es la función que usan los visuales de Power BI para agrupar y calcular medidas.",
+  ref: [["Vista de consultas DAX", "https://learn.microsoft.com/en-us/power-bi/transform-model/dax-query-view"]] },
+
+{ id: "4-15", d: 4, tipo: "una",
+  q: "El OTIF bajó de 92 % a 84 %. Quiere que los usuarios puedan **desglosar** la métrica, nivel por nivel (CEDI → ruta → tipo de cliente), y que el visual les sugiera el nivel con el valor más alto o más bajo. ¿Qué visual usa?",
+  ops: [
+    ["Árbol de descomposición", true, "Permite explorar una métrica por varias dimensiones y sugiere el siguiente desglose."],
+    ["Mapa", false, "Muestra ubicación, no permite desglosar por niveles arbitrarios."],
+    ["Tarjeta de varias filas", false, "Solo muestra valores."],
+    ["Segmentador", false, "Filtra, pero no descompone la métrica."],
+  ],
+  exp: "El **árbol de descomposición** es un visual de análisis **diagnóstico**: con la opción de IA, sugiere en qué dimensión está el valor más alto o más bajo.",
+  ref: [["Árbol de descomposición", "https://learn.microsoft.com/en-us/power-bi/visuals/power-bi-visualization-decomposition-tree"]] },
+
+{ id: "4-16", d: 4, tipo: "una",
+  q: "Necesita consultar con SQL las tablas de un **lakehouse**, solo para leer, desde una herramienta externa. ¿A qué se conecta?",
+  ops: [
+    ["Al punto de conexión de análisis SQL del lakehouse.", true, "Expone las tablas Delta del lakehouse para consultas T-SQL de solo lectura."],
+    ["Al punto de conexión XMLA del workspace.", false, "Es para modelos semánticos."],
+    ["Al Eventstream del workspace.", false, "Es para eventos en tiempo real."],
+    ["Directamente a los archivos Parquet con ODBC.", false, "No es la forma de consultar con SQL en Fabric."],
+  ],
+  exp: "Cada lakehouse tiene un **punto de conexión de análisis SQL** creado automáticamente. Es de solo lectura, admite vistas y funciones, y se conecta como cualquier SQL Server (SSMS, VS Code con la extensión MSSQL, Power BI).",
+  ref: [["Punto de conexión de análisis SQL", "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-sql-analytics-endpoint"]] },
+
+{ id: "4-17", d: 4, tipo: "una",
+  q: "En el warehouse quiere agrupar las ventas **por mes** a partir de la columna `fecha` (tipo date), de forma que cada mes quede representado por su primer día. ¿Qué expresión usa en el `SELECT` y en el `GROUP BY`?",
+  ops: [
+    ["`DATEFROMPARTS(YEAR(fecha), MONTH(fecha), 1)`", true, "Devuelve el primer día del mes de cada fecha."],
+    ["`MONTH(fecha)`", false, "Mezclaría el mismo mes de años distintos."],
+    ["`DAY(fecha)`", false, "Agrupa por día del mes."],
+    ["`EOMONTH(fecha, 1)`", false, "Devuelve el último día del **mes siguiente**."],
+  ],
+  exp: "Agrupar solo por `MONTH()` mezcla años distintos: el error más común. Hay que incluir el año, o usar una fecha que represente el mes completo.",
+  ref: [["DATEFROMPARTS (Transact-SQL)", "https://learn.microsoft.com/en-us/sql/t-sql/functions/datefromparts-transact-sql?view=fabric"]] },
+];
+
+// Casos de estudio: varias preguntas sobre un mismo escenario (como en el examen)
+const CASOS = {
+  pv: {
+    titulo: "Caso 1 · Pura Vida Distribución S.A.",
+    texto: [
+      "**La empresa.** Pura Vida distribuye productos de consumo masivo a pulperías, sodas, hoteles y supermercados de Costa Rica desde cuatro centros de distribución (CEDI). Tiene unos 1 000 clientes y 40 vendedores.",
+      "**Orígenes de datos.**",
+      "- ERP en **SQL Server** instalado en un servidor de la oficina de Heredia (pedidos, clientes, productos, vendedores).",
+      "- WMS que deja cada día un **CSV** de inventario.",
+      "- La transportista **Translogic** deja las entregas como archivos **Parquet** en una cuenta de **Azure Data Lake Storage Gen2** que administra Translogic.",
+      "- Metas comerciales en un **Excel** que mantiene Comercial.",
+      "**Arquitectura definida.** Medallion: Bronze y Silver en lakehouses, Gold en un warehouse. Los reportes usan un modelo semántico en **Direct Lake**.",
+      "**Requisitos.**",
+      "- R1. Minimizar copias de datos que ya están en la nube.",
+      "- R2. En Silver: una fila por entidad, provincias estandarizadas, duplicados de clientes resueltos y reglas de calidad.",
+      "- R3. Cada vendedor ve solo sus clientes; cada gerente regional ve todos los clientes de su zona. Debe administrarse **sin crear un rol por persona**.",
+      "- R4. Los cambios se desarrollan en un workspace de desarrollo, con control de versiones, y pasan por prueba antes de producción.",
+    ],
+  },
+  cv: {
+    titulo: "Caso 2 · Café Volcán S.A.",
+    texto: [
+      "**La empresa.** Café Volcán exporta café de especialidad. Sus datos de ventas y costos están en un data warehouse en **Snowflake**.",
+      "**Situación actual.**",
+      "- Un modelo semántico **Import** de 25 GB se actualiza cada noche y tarda 3 horas; durante el día, los datos están desactualizados.",
+      "- Los analistas consultan datos ad hoc con SQL.",
+      "- El equipo de ciencia de datos usa notebooks de Fabric. Cada 10 minutos agrega pequeños lotes de predicciones a una tabla Delta.",
+      "**Requisitos.**",
+      "- R1. Llevar los datos de Snowflake a OneLake **casi en tiempo real** y **sin construir pipelines**.",
+      "- R2. Que los reportes muestren datos recientes **sin la actualización de 3 horas**.",
+      "- R3. Que los analistas consulten con T-SQL los datos replicados, sin poder modificarlos.",
+      "- R4. Que los reportes sobre la tabla de predicciones no se vuelvan lentos con el tiempo.",
+    ],
+  },
+};
+
+const DC = [
+// ---------- Pura Vida ----------
+{ id: "PV-1", d: 1, caso: "pv", tipo: "una",
+  q: "Un pipeline debe copiar las tablas del ERP a Bronze. ¿Qué necesita para conectarse al SQL Server?",
+  ops: [
+    ["Una puerta de enlace de datos local (on-premises) instalada en un equipo de la red de la oficina.", true, "El servidor está en la red de la empresa: Fabric necesita ese puente para llegar a él."],
+    ["Una puerta de enlace de red virtual.", false, "Es para recursos de Azure dentro de una red virtual, no para servidores locales."],
+    ["Un acceso directo de OneLake al SQL Server.", false, "Los accesos directos apuntan a almacenamiento, no a bases de datos locales."],
+    ["Nada: Fabric se conecta directamente por la IP pública de la oficina.", false, "No es la forma segura ni la soportada para orígenes locales."],
+  ],
+  exp: "Orígenes **en la red de la empresa** → puerta de enlace **local (on-premises)**. Orígenes de **Azure en una red virtual privada** → puerta de enlace de **red virtual**.",
+  ref: [["Puerta de enlace local", "https://learn.microsoft.com/en-us/data-integration/gateway/service-gateway-onprem"]] },
+
+{ id: "PV-2", d: 2, caso: "pv", tipo: "una",
+  q: "Para cumplir **R1**, ¿cómo lleva a Bronze las entregas Parquet de Translogic?",
+  ops: [
+    ["Un acceso directo de OneLake a la carpeta de ADLS Gen2 de Translogic, dentro de **Files** del lakehouse de Bronze.", true, "No copia los datos y los deja disponibles para Spark; están en Parquet, no en Delta, por eso van en Files."],
+    ["Un acceso directo dentro de **Tables**.", false, "Como no es una carpeta Delta, quedaría como Unidentified."],
+    ["Una actividad Copy diaria hacia Files.", false, "Duplica datos que ya están en la nube: va contra R1."],
+    ["Pedirle a Translogic que envíe los archivos por correo.", false, "Manual y no escalable."],
+  ],
+  exp: "Archivos que **no** están en Delta (CSV, JSON, Parquet suelto) → acceso directo en **Files**, y luego Spark los lee y escribe tablas en Silver. Carpetas **Delta** → acceso directo en **Tables**.",
+  ref: [["Accesos directos de OneLake", "https://learn.microsoft.com/en-us/fabric/onelake/onelake-shortcuts"]] },
+
+{ id: "PV-3", d: 2, caso: "pv", tipo: "una",
+  q: "¿En qué capa se implementa **R2** (versión vigente, provincias estandarizadas, duplicados resueltos y reglas de calidad)?",
+  ops: [
+    ["Bronze", false, "Bronze guarda los datos tal como llegan, para poder reprocesar y auditar."],
+    ["Silver", true, "Es la capa de datos limpios, estandarizados y confiables a nivel de entidad."],
+    ["Gold", false, "Gold organiza para el consumo (esquema estrella, agregados); parte de datos ya limpios."],
+    ["En el modelo semántico, con Power Query", false, "Direct Lake no usa Power Query para transformar, y la limpieza debe ser reutilizable por todos."],
+  ],
+  exp: "**Bronze** = crudo (sin transformar el contenido). **Silver** = limpio y conformado. **Gold** = modelado para el negocio (estrella, agregados, métricas).",
+  ref: [["Arquitectura medallion en Fabric", "https://learn.microsoft.com/en-us/fabric/onelake/onelake-medallion-lakehouse-architecture"]] },
+
+{ id: "PV-4", d: 3, caso: "pv", tipo: "una",
+  q: "¿Cómo cumple **R3** en el modelo semántico?",
+  ops: [
+    ["Una tabla de seguridad (correo, vendedor o zona) relacionada con las dimensiones, y **un solo rol** cuyo filtro compara esa tabla con `USERPRINCIPALNAME()`.", true, "RLS dinámica: el filtro depende del usuario y la tabla define qué ve cada uno."],
+    ["Un rol por vendedor y por gerente, con su nombre fijo en el filtro.", false, "Es RLS estática: hay que crear y mantener un rol por persona, justo lo que R3 prohíbe."],
+    ["Un workspace por vendedor con una copia del reporte.", false, "Multiplica contenido y no escala."],
+    ["Ocultar las páginas del reporte según el usuario.", false, "Ocultar no es seguridad: los datos siguen accesibles."],
+  ],
+  exp: "La **RLS dinámica** con una tabla de seguridad permite reglas distintas (vendedor → sus clientes; gerente → su zona) en **un solo rol**. Cambiar los permisos es solo actualizar una tabla.",
+  ref: [["Seguridad a nivel de fila", "https://learn.microsoft.com/en-us/fabric/security/service-admin-row-level-security"]] },
+
+{ id: "PV-5", d: 1, caso: "pv", tipo: "varias", n: 2,
+  q: "¿Qué **dos** elementos implementa para cumplir **R4**? (Seleccione dos.)",
+  ops: [
+    ["Integración de Git en el workspace de desarrollo.", true, "Da control de versiones a notebooks, pipelines, modelos y reportes."],
+    ["Una canalización de implementación con etapas Desarrollo, Prueba y Producción.", true, "Mueve el contenido entre workspaces de forma controlada."],
+    ["Un solo workspace compartido por todos, con carpetas dev y prod.", false, "No separa entornos ni controla el paso a producción."],
+    ["Copias manuales de los elementos a otro workspace.", false, "Propenso a errores y sin trazabilidad."],
+  ],
+  exp: "Ciclo de vida típico en Fabric: **Git** (versiones, ramas, colaboración) + **canalizaciones de implementación** (dev → test → prod, con reglas por etapa).",
+  ref: [["CI/CD en Fabric", "https://learn.microsoft.com/en-us/fabric/cicd/cicd-overview"]] },
+
+// ---------- Café Volcán ----------
+{ id: "CV-1", d: 2, caso: "cv", tipo: "una",
+  q: "¿Cómo cumple **R1**?",
+  ops: [
+    ["Un elemento reflejado (Mirroring) de Snowflake en Fabric.", true, "Replica las tablas a OneLake en Delta casi en tiempo real, sin pipelines."],
+    ["Una actividad Copy programada cada 15 minutos.", false, "Es un pipeline que hay que construir y mantener."],
+    ["Un Dataflow Gen2 con actualización incremental.", false, "También es una carga programada que hay que mantener."],
+    ["Exportar desde Snowflake a CSV y crear un acceso directo.", false, "Requiere un proceso de exportación y no es casi en tiempo real."],
+  ],
+  exp: "**Reflejo** = replicación continua de bases y data warehouses (como Snowflake o Azure SQL) a OneLake, sin ETL.",
+  ref: [["Reflejo en Fabric", "https://learn.microsoft.com/en-us/fabric/mirroring/overview"]] },
+
+{ id: "CV-2", d: 3, caso: "cv", tipo: "una",
+  q: "¿Qué cambio en el modelo semántico cumple **R2**?",
+  ops: [
+    ["Crear el modelo en **Direct Lake** sobre las tablas Delta replicadas.", true, "Lee los Delta de OneLake sin la importación nocturna de 3 horas."],
+    ["Programar la actualización Import cada hora.", false, "Cada actualización tardaría horas y saturaría la capacidad."],
+    ["Pasar todo el modelo a DirectQuery contra Snowflake.", false, "Tendría datos recientes, pero con consultas más lentas y carga sobre Snowflake."],
+    ["Dividir el modelo en tres modelos Import más pequeños.", false, "Sigue dependiendo de actualizaciones de importación."],
+  ],
+  exp: "**Reflejo + Direct Lake** es un patrón clave: los datos llegan a OneLake de forma continua y el modelo los lee sin copiarlos.",
+  ref: [["Direct Lake: visión general", "https://learn.microsoft.com/en-us/fabric/fundamentals/direct-lake-overview"]] },
+
+{ id: "CV-3", d: 4, caso: "cv", tipo: "una",
+  q: "¿A qué se conectan los analistas para cumplir **R3**?",
+  ops: [
+    ["Al punto de conexión de análisis SQL de la base reflejada.", true, "Permite consultar con T-SQL de solo lectura."],
+    ["Directamente a Snowflake con permisos de escritura.", false, "No usa los datos replicados y permitiría modificarlos."],
+    ["Al punto de conexión XMLA del modelo semántico.", false, "Es para consultar el modelo con DAX, no las tablas con T-SQL."],
+    ["Al Eventstream del workspace.", false, "No aplica."],
+  ],
+  exp: "Las bases reflejadas, igual que los lakehouses, exponen un **punto de conexión de análisis SQL** de solo lectura para consultar las tablas con T-SQL.",
+  ref: [["Reflejo en Fabric", "https://learn.microsoft.com/en-us/fabric/mirroring/overview"]] },
+
+{ id: "CV-4", d: 2, caso: "cv", tipo: "una",
+  q: "¿Qué hace para cumplir **R4** con la tabla de predicciones?",
+  ops: [
+    ["Programar el mantenimiento de la tabla: `OPTIMIZE` (con V-Order) para compactar los archivos pequeños, y `VACUUM` para borrar los antiguos.", true, "Las escrituras frecuentes de lotes pequeños generan muchos archivos; compactarlos mantiene rápidas las lecturas."],
+    ["Particionar la tabla por `prediccion_id`.", false, "Empeoraría el problema de archivos pequeños."],
+    ["Cambiar el modelo a Import.", false, "No resuelve la causa y reintroduce actualizaciones largas."],
+    ["Desactivar el historial de Delta.", false, "No es una opción y no compacta archivos."],
+  ],
+  exp: "**Muchas escrituras pequeñas → muchos archivos pequeños → lecturas lentas.** La solución es el mantenimiento periódico: OPTIMIZE (compactar, con V-Order) y VACUUM (limpiar archivos viejos).",
+  ref: [["Mantenimiento de tablas del lakehouse", "https://learn.microsoft.com/en-us/fabric/data-engineering/lakehouse-table-maintenance"]] },
+];
+
+</script>
+<script>
+"use strict";
+const AREAS = {
+  1: { n: "Planificar, implementar y administrar una solución de análisis", c: "d1", peso: "10–15 %", sim: 7 },
+  2: { n: "Preparar y servir datos", c: "d2", peso: "40–45 %", sim: 22 },
+  3: { n: "Implementar y administrar modelos semánticos", c: "d3", peso: "20–25 %", sim: 11 },
+  4: { n: "Explorar y analizar datos", c: "d4", peso: "20–25 %", sim: 10 },
+};
+const BANCO = [...D1, ...D2, ...D3, ...D4, ...DC];
+const POR_ID = Object.fromEntries(BANCO.map(q => [q.id, q]));
+const CLAVE = "dp600-growup-v1";
+const app = document.getElementById("app");
+const $timer = document.getElementById("timer");
+
+// ---------- almacenamiento (opcional: funciona sin él) ----------
+function leer() { try { return JSON.parse(localStorage.getItem(CLAVE)) || { hist: {} }; } catch (e) { return { hist: {} }; } }
+function guardar(d) { try { localStorage.setItem(CLAVE, JSON.stringify(d)); } catch (e) {} }
+let mem = leer();
+function registrar(id, ok) {
+  const h = mem.hist[id] || { n: 0, ok: 0, ult: null };
+  h.n++; if (ok) h.ok++; h.ult = ok; mem.hist[id] = h; guardar(mem);
+}
+
+// ---------- utilidades ----------
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function inline(t) {
+  return esc(t)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, "$1<em>$2</em>");
+}
+function md(t) {
+  const partes = String(t).split(/```/);
+  return partes.map((p, i) => {
+    if (i % 2 === 1) return "<pre><code>" + esc(p.replace(/^\n/, "").replace(/\n$/, "")) + "</code></pre>";
+    const lineas = p.split("\n");
+    let html = "", enLista = false;
+    for (const l of lineas) {
+      if (/^- /.test(l)) { if (!enLista) { html += "<ul>"; enLista = true; } html += "<li>" + inline(l.slice(2)) + "</li>"; }
+      else { if (enLista) { html += "</ul>"; enLista = false; } if (l.trim()) html += inline(l) + "<br>"; }
+    }
+    if (enLista) html += "</ul>";
+    return html.replace(/(<br>)+$/, "");
+  }).join("");
+}
+const mezclar = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+const LETRAS = "ABCDEFGH";
+const CHEV_UP = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHEV_DN = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+// Prepara una pregunta para una sesión: mezcla opciones o pasos
+function preparar(q) {
+  const p = { q, resp: null, revisada: false, marcada: false };
+  if (q.tipo === "orden") {
+    const idx = q.orden.map((_, i) => i);
+    let m = mezclar(idx); let intentos = 0;
+    while (m.every((v, i) => v === i) && intentos++ < 10) m = mezclar(idx);
+    p.vista = m; p.resp = m.slice();
+  } else {
+    p.vista = mezclar(q.ops.map((_, i) => i));
+    p.resp = [];
+  }
+  return p;
+}
+function esCorrecta(p) {
+  const q = p.q;
+  if (q.tipo === "orden") return p.resp.every((v, i) => v === i);
+  const buenas = q.ops.map((o, i) => o[1] ? i : -1).filter(i => i >= 0).sort().join(",");
+  return p.resp.slice().sort().join(",") === buenas;
+}
+function respondida(p) { return p.q.tipo === "orden" ? p.tocada === true : p.resp.length > 0; }
+
+// ---------- estado de la sesión ----------
+let S = null; // { modo, items, i, fin, reloj, terminado }
+
+const $hero = document.getElementById("hero");
+function inicio() {
+  detenerReloj(); S = null; window.scrollTo(0, 0); $hero.classList.remove("hide");
+  document.getElementById("stats").innerHTML = `<div>${BANCO.length}<small>preguntas</small></div><div>4<small>áreas del examen</small></div><div>${Object.keys(CASOS).length}<small>casos de estudio</small></div><div class="acc">700<small>de 1000 aprueba</small></div>`;
+  const h = mem.hist;
+  const fall = BANCO.filter(q => h[q.id] && h[q.id].ult === false).length;
+  const resumen = Object.keys(AREAS).map(d => {
+    const qs = BANCO.filter(q => q.d == d);
+    const vistas = qs.filter(q => h[q.id]);
+    const ok = qs.filter(q => h[q.id] && h[q.id].ult).length;
+    const pct = vistas.length ? Math.round(100 * ok / vistas.length) : 0;
+    return `<div class="dom"><span><span class="chip ${AREAS[d].c}">Área ${d}</span> ${AREAS[d].n} <span class="muted small">· ${AREAS[d].peso} del examen · ${qs.length} preguntas</span></span>
+      <strong class="small">${vistas.length ? pct + " %" : "—"}</strong><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }).join("");
+  app.innerHTML = `
+  <div class="grid2">
+    <div class="card modo">
+      <h2>Modo práctica</h2>
+      <p class="muted small">Responda y vea la explicación al instante. Ideal para aprender.</p>
+      <div class="checks" id="areas">${Object.keys(AREAS).map(d => `<label><input type="checkbox" value="${d}" checked> <span><span class="chip ${AREAS[d].c}">Área ${d}</span> ${AREAS[d].n}</span></label>`).join("")}</div>
+      <div class="row" style="margin-top:12px">
+        <select id="cant"><option value="10">10 preguntas</option><option value="20" selected>20 preguntas</option><option value="40">40 preguntas</option><option value="999">Todas</option></select>
+        <button class="btn pri" id="goPractica">Empezar</button>
+      </div>
+    </div>
+    <div class="card modo sim">
+      <h2>Simulacro de examen</h2>
+      <p class="muted small">50 preguntas al azar con el peso de cada área, 100 minutos y nota sobre 1000 (se aprueba con 700). Sin explicaciones hasta el final.</p>
+      <div class="row" style="margin-top:12px"><button class="btn acc" id="goSim">Empezar simulacro</button></div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0">
+      <h2>Repasar mis errores</h2>
+      <p class="muted small">${fall ? `Tiene <strong>${fall}</strong> pregunta(s) que respondió mal la última vez.` : "Cuando falle una pregunta, aparecerá aquí para repasarla."}</p>
+      <button class="btn" id="goFall" ${fall ? "" : "disabled"}>Repasar ${fall || ""}</button>
+    </div>
+  </div>
+  <div class="card"><h2>Su avance por área</h2>${resumen}
+    <p class="muted small" style="margin-top:10px">El avance se guarda solo en este navegador. <button class="btn sm" id="borrar">Borrar mi avance</button></p></div>
+  <div class="card">
+    <h2>Antes del examen</h2>
+    <div class="aviso small">Estas preguntas son <strong>originales</strong>: practican los temas de la guía oficial, pero no son preguntas del examen. Evite los sitios de \"dumps\": usar preguntas filtradas viola el acuerdo de certificación de Microsoft y puede costarle la certificación.</div>
+    <div class="recursos small">
+      <a href="https://learn.microsoft.com/credentials/certifications/resources/study-guides/dp-600" target="_blank" rel="noopener"><strong>Guía de estudio oficial</strong>Los temas exactos que se evalúan.</a>
+      <a href="https://aka.ms/DP600-PA" target="_blank" rel="noopener"><strong>Evaluación de práctica oficial</strong>Gratuita, de Microsoft.</a>
+      <a href="https://aka.ms/examdemo" target="_blank" rel="noopener"><strong>Sandbox del examen</strong>Conozca la interfaz y los tipos de pregunta.</a>
+      <a href="https://learn.microsoft.com/credentials/certifications/fabric-analytics-engineer-associate/" target="_blank" rel="noopener"><strong>Página de la certificación</strong>Rutas de aprendizaje gratuitas en Microsoft Learn.</a>
+    </div>
+  </div>`;
+  document.getElementById("goPractica").onclick = () => {
+    const ds = [...document.querySelectorAll("#areas input:checked")].map(x => +x.value);
+    if (!ds.length) return alert("Elija al menos un área.");
+    const n = +document.getElementById("cant").value;
+    empezar("practica", mezclar(BANCO.filter(q => ds.includes(q.d))).slice(0, n));
+  };
+  document.getElementById("goSim").onclick = () => {
+    const sel = [];
+    for (const d of Object.keys(AREAS)) sel.push(...mezclar(BANCO.filter(q => q.d == d)).slice(0, AREAS[d].sim));
+    empezar("simulacro", mezclar(sel));
+  };
+  document.getElementById("goFall").onclick = () => empezar("practica", mezclar(BANCO.filter(q => h[q.id] && h[q.id].ult === false)));
+  document.getElementById("borrar").onclick = () => { if (confirm("¿Borrar todo su avance guardado en este navegador?")) { mem = { hist: {} }; guardar(mem); inicio(); } };
+}
+
+function empezar(modo, preguntas) {
+  $hero.classList.add("hide");
+  S = { modo, items: preguntas.map(preparar), i: 0, terminado: false };
+  if (modo === "simulacro") iniciarReloj(100 * 60);
+  pintar();
+}
+
+// ---------- reloj ----------
+function iniciarReloj(seg) {
+  S.fin = Date.now() + seg * 1000;
+  $timer.classList.remove("hide");
+  const tick = () => {
+    const r = Math.max(0, Math.round((S.fin - Date.now()) / 1000));
+    $timer.textContent = String(Math.floor(r / 60)).padStart(2, "0") + ":" + String(r % 60).padStart(2, "0");
+    $timer.classList.toggle("low", r < 600);
+    if (r === 0) { detenerReloj(); alert("Se terminó el tiempo."); calificar(); }
+  };
+  tick(); S.reloj = setInterval(tick, 1000);
+}
+function detenerReloj() { if (S && S.reloj) clearInterval(S.reloj); $timer.classList.add("hide"); }
+
+// ---------- pintar una pregunta ----------
+function pintar() {
+  const p = S.items[S.i], q = p.q, total = S.items.length;
+  const mostrar = S.terminado || (S.modo === "practica" && p.revisada);
+  if (q.caso && p.verCaso === undefined) { const prev = S.items[S.i - 1]; p.verCaso = !(prev && prev.q.caso === q.caso); }
+  const caso = q.caso ? `<details class="caso" id="caso" ${p.verCaso ? "open" : ""}><summary>${esc(CASOS[q.caso].titulo)} · leer el escenario</summary><div class="body">${CASOS[q.caso].texto.map(md).join("<p></p>")}</div></details>` : "";
+  const pista = q.tipo === "una" ? "Seleccione una respuesta" : q.tipo === "varias" ? `Seleccione ${q.n === 2 ? "dos" : q.n} respuestas` : "Ordene los pasos con las flechas";
+  let cuerpo = "";
+  if (q.tipo === "orden") {
+    cuerpo = `<div class="ops">` + p.resp.map((k, pos) => {
+      const cls = mostrar ? (k === pos ? "ok" : "bad") : "";
+      return `<div class="ord ${cls}"><span class="n">${pos + 1}</span><span class="t">${md(q.orden[k])}</span>
+        ${mostrar ? "" : `<span class="mv"><button aria-label="Subir" data-up="${pos}" ${pos === 0 ? "disabled" : ""}>${CHEV_UP}</button><button aria-label="Bajar" data-dn="${pos}" ${pos === p.resp.length - 1 ? "disabled" : ""}>${CHEV_DN}</button></span>`}</div>`;
+    }).join("") + `</div>`;
+  } else {
+    cuerpo = `<div class="ops">` + p.vista.map((k, pos) => {
+      const o = q.ops[k], sel = p.resp.includes(k);
+      let cls = sel ? "sel" : "";
+      if (mostrar) cls = o[1] ? "ok" : (sel ? "bad" : "");
+      return `<button class="op ${cls} ${mostrar ? "locked" : ""}" data-k="${k}"><span class="let">${LETRAS[pos]}</span><span>${md(o[0])}${mostrar ? `<span class="why"><strong>${o[1] ? "Correcta." : "Incorrecta."}</strong> ${md(o[2])}</span>` : ""}</span></button>`;
+    }).join("") + `</div>`;
+  }
+  let fb = "";
+  if (mostrar) {
+    const ok = esCorrecta(p);
+    const ordenOk = q.tipo === "orden" ? `<p><strong>Orden correcto:</strong></p><ol>${q.orden.map(x => "<li>" + md(x) + "</li>").join("")}</ol>` : "";
+    fb = `<div class="fb ${ok ? "ok" : "bad"}"><h3>${ok ? "Correcto" : "Incorrecto"}</h3>${ordenOk}<div>${md(q.exp)}</div>
+      ${q.ref && q.ref.length ? `<div class="refs">Documentación: ${q.ref.map(r => `<a href="${esc(r[1])}" target="_blank" rel="noopener">${esc(r[0])}</a>`).join(" · ")}</div>` : ""}</div>`;
+  }
+  const pal = S.modo === "simulacro" || S.terminado ? `<div class="pal">${S.items.map((it, j) => {
+      let c = j === S.i ? "cur " : "";
+      if (S.terminado) c += esCorrecta(it) ? "ans" : "";
+      else { if (respondida(it)) c += "ans "; if (it.marcada) c += "mk"; }
+      return `<button class="${c}" data-go="${j}" title="Pregunta ${j + 1}">${j + 1}</button>`;
+    }).join("")}</div>` : "";
+  let acciones;
+  if (S.terminado) {
+    acciones = `<button class="btn" id="ant" ${S.i === 0 ? "disabled" : ""}>Anterior</button><button class="btn pri" id="res">Ver resultados</button><button class="btn" id="sig" ${S.i === total - 1 ? "disabled" : ""}>Siguiente</button>`;
+  } else if (S.modo === "practica") {
+    acciones = p.revisada
+      ? `<button class="btn" id="salir">Terminar</button><button class="btn pri" id="sig">${S.i === total - 1 ? "Ver resultados" : "Siguiente"}</button>`
+      : `<button class="btn" id="salir">Terminar</button><button class="btn pri" id="check" ${q.tipo !== "orden" && !p.resp.length ? "disabled" : ""}>Comprobar</button>`;
+  } else {
+    acciones = `<button class="btn" id="ant" ${S.i === 0 ? "disabled" : ""}>Anterior</button>
+      <button class="btn ${p.marcada ? "mark-on" : ""}" id="mk">${p.marcada ? "Quitar marca" : "Marcar para revisar"}</button>
+      ${S.i === total - 1 ? `<button class="btn acc" id="fin">Terminar y calificar</button>` : `<button class="btn pri" id="sig">Siguiente</button>`}`;
+  }
+  app.innerHTML = `<div class="card">
+    <div class="qhead"><span class="qnum">Pregunta ${S.i + 1} de ${total}</span><span class="chip ${AREAS[q.d].c}">Área ${q.d}</span>
+      <span class="muted small">${S.modo === "simulacro" ? "Simulacro" : "Práctica"}</span><span class="sp"></span>
+      ${S.modo === "simulacro" && !S.terminado ? `<button class="btn sm" id="fin2">Terminar</button>` : ""}</div>
+    <div class="prog"><i style="width:${Math.round(100 * (S.i + 1) / total)}%"></i></div>
+    ${caso}
+    <div class="enun">${md(q.q)}</div>
+    ${mostrar ? "" : `<div class="hint">${pista}</div>`}
+    ${cuerpo}${fb}
+    <div class="nav">${acciones}</div>
+    ${pal}
+  </div>`;
+  enlazar(p);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function enlazar(p) {
+  const q = p.q;
+  const bloqueada = S.terminado || (S.modo === "practica" && p.revisada);
+  if (!bloqueada) {
+    app.querySelectorAll(".op").forEach(b => b.onclick = () => {
+      const k = +b.dataset.k;
+      if (q.tipo === "una") p.resp = [k];
+      else p.resp = p.resp.includes(k) ? p.resp.filter(x => x !== k) : (p.resp.length < q.n ? [...p.resp, k] : p.resp);
+      pintar();
+    });
+    app.querySelectorAll("[data-up]").forEach(b => b.onclick = () => { const i = +b.dataset.up; [p.resp[i - 1], p.resp[i]] = [p.resp[i], p.resp[i - 1]]; p.tocada = true; pintar(); });
+    app.querySelectorAll("[data-dn]").forEach(b => b.onclick = () => { const i = +b.dataset.dn; [p.resp[i + 1], p.resp[i]] = [p.resp[i], p.resp[i + 1]]; p.tocada = true; pintar(); });
+  }
+  const dc = document.getElementById("caso"); if (dc) dc.ontoggle = () => { p.verCaso = dc.open; };
+  const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  on("check", () => { p.revisada = true; p.tocada = true; registrar(q.id, esCorrecta(p)); pintar(); });
+  on("sig", () => { if (S.i < S.items.length - 1) { S.i++; pintar(); } else if (S.modo === "practica") calificar(); });
+  on("ant", () => { if (S.i > 0) { S.i--; pintar(); } });
+  on("mk", () => { p.marcada = !p.marcada; pintar(); });
+  on("fin", confirmarFin); on("fin2", confirmarFin);
+  on("salir", () => calificar());
+  on("res", () => resultados());
+  app.querySelectorAll("[data-go]").forEach(b => b.onclick = () => { S.i = +b.dataset.go; pintar(); });
+}
+
+function confirmarFin() {
+  const sin = S.items.filter(it => !respondida(it)).length;
+  const marc = S.items.filter(it => it.marcada).length;
+  let msg = "¿Terminar y calificar el simulacro?";
+  if (sin) msg += `\n\nTiene ${sin} pregunta(s) sin responder.`;
+  if (marc) msg += `\nTiene ${marc} pregunta(s) marcadas para revisar.`;
+  if (confirm(msg)) calificar();
+}
+
+// ---------- calificar y resultados ----------
+function calificar() {
+  detenerReloj();
+  const items = S.modo === "practica" ? S.items.filter(it => it.revisada) : S.items;
+  if (!items.length) return inicio();
+  if (S.modo === "simulacro") S.items.forEach(it => registrar(it.q.id, esCorrecta(it)));
+  S.items = items; S.terminado = true; S.i = 0;
+  resultados();
+}
+
+function resultados() {
+  window.scrollTo(0, 0);
+  const it = S.items, ok = it.filter(esCorrecta).length;
+  const nota = Math.round(1000 * ok / it.length);
+  const aprueba = nota >= 700;
+  const porArea = Object.keys(AREAS).map(d => {
+    const a = it.filter(x => x.q.d == d); if (!a.length) return "";
+    const b = a.filter(esCorrecta).length, pct = Math.round(100 * b / a.length);
+    return `<div class="dom"><span><span class="chip ${AREAS[d].c}">Área ${d}</span> ${AREAS[d].n}</span><strong>${b}/${a.length} · ${pct} %</strong><div class="bar"><i style="width:${pct}%;background:${pct >= 70 ? "var(--ok)" : "var(--bad)"}"></i></div></div>`;
+  }).join("");
+  app.innerHTML = `<div class="card">
+    <h1>${S.modo === "simulacro" ? "Resultado del simulacro" : "Resultado de la práctica"}</h1>
+    <div class="score"><div class="big ${aprueba ? "pass" : "fail"}">${nota}<small> / 1000</small></div>
+      <div><strong>${ok} de ${it.length}</strong> correctas.<br><span class="${aprueba ? "pass" : "fail"}">${aprueba ? "Por encima de 700." : "Por debajo de 700. Repase las áreas con menor porcentaje."}</span>
+      <div class="muted small">La nota es una aproximación: el examen real pondera las preguntas de otra forma.</div></div></div>
+  </div>
+  <div class="card"><h2>Por área</h2>${porArea}</div>
+  <div class="card"><h2>Revise cada pregunta</h2><div class="lst">${it.map((x, j) => `<button data-rev="${j}" class="${esCorrecta(x) ? "r-ok" : "r-bad"}"><span class="ic ${esCorrecta(x) ? "ok" : "bad"}">${esCorrecta(x) ? "Correcta" : "Incorrecta"}</span><span class="chip ${AREAS[x.q.d].c}">Área ${x.q.d}</span><span>${inline(x.q.q.split("\n")[0].replace(/```[\s\S]*/, "").slice(0, 110))}…</span></button>`).join("")}</div>
+    <div class="row" style="margin-top:14px"><button class="btn pri" id="otra">Volver al inicio</button></div></div>`;
+  app.querySelectorAll("[data-rev]").forEach(b => b.onclick = () => { S.i = +b.dataset.rev; pintar(); });
+  document.getElementById("otra").onclick = inicio;
+}
+
+document.getElementById("home").onclick = () => { if (!S || S.terminado || confirm("¿Salir? Se perderá la sesión actual.")) inicio(); };
+inicio();
+</script>
+</body>
+</html>
